@@ -43,7 +43,7 @@
 
 #if ENABLE_NEP
 # include <nep.h> /* netCDF Expansion Pack prototypes */
-#endif /* !ENABLE_CCR */
+#endif /* !ENABLE_NEP */
 
 /* Quantization tokens introduced in netcdf.h 4.9.0 ~202206 */
 #ifndef NC_NOQUANTIZE
