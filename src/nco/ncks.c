@@ -103,8 +103,8 @@
 /* 3rd party vendors */
 #include <netcdf.h> /* netCDF definitions and C library */
 #if ENABLE_NEP
- include <nep.h> /* netCDF Expansion Pack prototypes */
- include <nxcdf.h> /* nxCDF prototypes */
+# include <nep.h> /* netCDF Expansion Pack prototypes */
+# include <nxcdf.h> /* nxCDF prototypes */
 #endif /* !ENABLE_NEP */
 
 #ifdef ENABLE_MPI
