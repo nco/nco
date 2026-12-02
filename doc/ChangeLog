@@ -1,8 +1,18 @@
-2026-11-30  Charlie Zender  <zender@uci.edu>
+2026-12-02  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.3-alpha02 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
-	git tag -a 5.4.3-alpha02 -m 'ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix';git push --tags
+	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix';git push --tags
+
+	* nco_typ.h: Define all nxCDF types and macros
+
+2026-12-01  Charlie Zender  <zender@uci.edu>
+
+	* ncap_lex.l: Comment out unused yyunput(), add -Pnco_yy to example usage
+
+	* configure.ac: Add nxCDF when --enable-nep is invoked
+
+2026-11-30  Charlie Zender  <zender@uci.edu>
 
 	* Add stubs for nxCDF and NEP compliant with NEP 4.3.0 API
 

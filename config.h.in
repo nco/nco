@@ -40,6 +40,9 @@
 /* Define to 1 if libnetcdf.a contains netCDF4 functions */
 #undef ENABLE_NETCDF4
 
+/* Compile operators with nxCDF support */
+#undef ENABLE_NXCDF
+
 /* Compile operators with OpenMP support */
 #undef ENABLE_OPENMP
 
@@ -264,6 +267,9 @@
 
 /* Define to 1 if compiler finds external `ntohs' function */
 #undef HAVE_NTOHS
+
+/* Define to 1 if <nxcdf.h> is present */
+#undef HAVE_NXCDF_H
 
 /* Define to 1 if you have the 'pow' function. */
 #undef HAVE_POW

@@ -18,6 +18,8 @@
 #endif /* !HAVE_CONFIG_H */
 
 /* Standard header files */
+#include <float.h> /* _Float16 */
+#include <stdint.h> /* uint16_t */
 
 /* 3rd party vendors */
 
@@ -104,6 +106,92 @@ C code." */
 #endif
 #ifndef NC_FIRSTUSERTYPEID
 #define NC_FIRSTUSERTYPEID 32
+#endif
+
+/* NEP nxCDF types from nxcdf.h */
+/** nxCDF 16-bit IEEE 754 half-precision floating point type.
+ *  Untyped I/O uses raw uint16_t; typed float/double I/O uses NEP
+ *  round-to-nearest-even, with single rounding from double. */
+#ifndef NC_FLOAT16
+# define NC_FLOAT16     17
+#endif
+/** nxCDF 16-bit bfloat16 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O uses raw uint16_t; typed float/double I/O uses NEP
+ *  round-to-nearest-even, with single rounding from double. */
+#ifndef NC_BFLOAT16
+# define NC_BFLOAT16    18
+#endif
+/** nxCDF 8-bit E4M3 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O (raw uint8_t) only. */
+#ifndef NC_FLOAT8_E4M3
+# define NC_FLOAT8_E4M3 19
+#endif
+/** nxCDF 8-bit E5M2 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O (raw uint8_t) only. */
+#ifndef NC_FLOAT8_E5M2
+# define NC_FLOAT8_E5M2 20
+#endif
+/** nxCDF 6-bit E2M3 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O (raw uint8_t) only. */
+#ifndef NC_FLOAT6_E2M3
+# define NC_FLOAT6_E2M3 21
+#endif
+/** nxCDF 6-bit E3M2 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O (raw uint8_t) only. */
+#ifndef NC_FLOAT6_E3M2
+# define NC_FLOAT6_E3M2 22
+#endif
+/** nxCDF 4-bit E2M1 floating point type (HDF5 2.1.1+).
+ *  Untyped I/O (raw uint8_t) only. */
+#ifndef NC_FLOAT4_E2M1
+# define NC_FLOAT4_E2M1 23
+#endif
+/** nxCDF single-precision complex number type. */
+#ifndef NC_COMPLEX
+# define NC_COMPLEX     24
+#endif
+/** nxCDF double-precision complex number type. */
+#ifndef NC_DOUBLECOMPLEX
+# define NC_DOUBLECOMPLEX 25
+#endif
+/** nxCDF 8-bit bitfield type. */
+#ifndef NC_BITFIELD8
+# define NC_BITFIELD8   26
+#endif
+/** nxCDF 16-bit bitfield type. */
+#ifndef NC_BITFIELD16
+# define NC_BITFIELD16  27
+#endif
+/** nxCDF 32-bit bitfield type. */
+#ifndef NC_BITFIELD32
+# define NC_BITFIELD32  28
+#endif
+/** nxCDF 64-bit bitfield type. */
+#ifndef NC_BITFIELD64
+# define NC_BITFIELD64  29
+#endif
+/** nxCDF HDF5 standard reference type (`H5T_STD_REF`). Elements
+ *  are opaque 64-byte nc_std_ref_t tokens covering object, dataset
+ *  region, and attribute references; see nc_ref_object() and friends.
+ *  Native mode only. */
+#ifndef NC_STD_REF
+# define NC_STD_REF     30
+#endif
+
+#if defined(__BFLT16_MAX__)
+#define NCO_HAVE_NATIVE_BFLOAT16 1
+typedef __bf16 nco_bfloat16;
+#else
+#define NCO_HAVE_NATIVE_BFLOAT16 0
+typedef uint16_t nco_bfloat16;
+#endif
+
+#if defined(__FLT16_MAX__)
+#define NCO_HAVE_NATIVE_FLOAT16 1
+typedef _Float16 nco_float16;
+#else
+#define NCO_HAVE_NATIVE_FLOAT16 0
+typedef uint16_t nco_float16;
 #endif
 
 /* Fill values for netCDF4 datatypes. Referenced in nco_mss_val.c: */
@@ -482,6 +570,70 @@ typedef char * nco_string; /* [typ] NC_STRING */
 #else
 # error "ERROR: Unrecognized NCO_STRING token"
 #endif /* NCO_STRING */
+
+/* NC_FLOAT16 handling */
+#ifndef NCO_FLOAT16
+/* Only valid option is NCO_TYP_FLOAT16
+   Default is NCO_TYP_FLOAT16, which treats NC_FLOAT16 as C-type _Float16 or uint16_t */
+# define NCO_FLOAT16 NCO_TYP_FLOAT16
+#endif /* NCO_FLOAT16 */
+#if NCO_FLOAT16 == NCO_TYP_FLOAT16
+/* Treat NC_FLOAT16 as C-type  */
+# if NCO_HAVE_NATIVE_FLOAT16
+# define NCO_FLOAT16_SNG "_Float16"
+typedef _Float16 nco_float16; /* [typ] NC_FLOAT16 */
+# else
+# define NCO_FLOAT16_SNG "uint16_t"
+typedef uint16_t nco_float16; /* [typ] NC_FLOAT16 */
+# endif
+# define NCO_FLOAT16_IO_SFX float16
+# define NCO_GET_ATT_FLOAT16 nc_get_att_float16
+# define NCO_GET_VAR_FLOAT16 nc_get_var_float16
+# define NCO_GET_VAR1_FLOAT16 nc_get_var1_float16
+# define NCO_GET_VARA_FLOAT16 nc_get_vara_float16
+# define NCO_GET_VARS_FLOAT16 nc_get_vars_float16
+# define NCO_GET_VARM_FLOAT16 nc_get_varm_float16
+# define NCO_PUT_ATT_FLOAT16 nc_put_att_float16
+# define NCO_PUT_VAR_FLOAT16 nc_put_var_float16
+# define NCO_PUT_VAR1_FLOAT16 nc_put_var1_float16
+# define NCO_PUT_VARA_FLOAT16 nc_put_vara_float16
+# define NCO_PUT_VARS_FLOAT16 nc_put_vars_float16
+# define NCO_PUT_VARM_FLOAT16 nc_put_varm_float16
+#else
+# error "ERROR: Unrecognized NCO_FLOAT16 token"
+#endif /* NCO_FLOAT16 */
+
+/* NC_BFLOAT16 handling */
+#ifndef NCO_BFLOAT16
+/* Only valid option is NCO_TYP_BFLOAT16
+   Default is NCO_TYP_BFLOAT16, which treats NC_BFLOAT16 as C-type __bf16 or uint16_t */
+# define NCO_BFLOAT16 NCO_TYP_BFLOAT16
+#endif /* NCO_BFLOAT16 */
+#if NCO_BFLOAT16 == NCO_TYP_BFLOAT16
+/* Treat NC_BFLOAT16 as C-type  */
+# if NCO_HAVE_NATIVE_BFLOAT16
+# define NCO_BFLOAT16_SNG "__bf16"
+typedef __bf16 nco_bfloat16; /* [typ] NC_BFLOAT16 */
+# else
+# define NCO_BFLOAT16_SNG "uint16_t"
+typedef uint16_t nco_bfloat16; /* [typ] NC_BFLOAT16 */
+# endif
+# define NCO_BFLOAT16_IO_SFX bfloat16
+# define NCO_GET_ATT_BFLOAT16 nc_get_att_bfloat16
+# define NCO_GET_VAR_BFLOAT16 nc_get_var_bfloat16
+# define NCO_GET_VAR1_BFLOAT16 nc_get_var1_bfloat16
+# define NCO_GET_VARA_BFLOAT16 nc_get_vara_bfloat16
+# define NCO_GET_VARS_BFLOAT16 nc_get_vars_bfloat16
+# define NCO_GET_VARM_BFLOAT16 nc_get_varm_bfloat16
+# define NCO_PUT_ATT_BFLOAT16 nc_put_att_bfloat16
+# define NCO_PUT_VAR_BFLOAT16 nc_put_var_bfloat16
+# define NCO_PUT_VAR1_BFLOAT16 nc_put_var1_bfloat16
+# define NCO_PUT_VARA_BFLOAT16 nc_put_vara_bfloat16
+# define NCO_PUT_VARS_BFLOAT16 nc_put_vars_bfloat16
+# define NCO_PUT_VARM_BFLOAT16 nc_put_varm_bfloat16
+#else
+# error "ERROR: Unrecognized NCO_BFLOAT16 token"
+#endif /* NCO_BFLOAT16 */
 
 #ifdef __cplusplus
 extern "C" {

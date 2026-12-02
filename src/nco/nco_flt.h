@@ -41,9 +41,9 @@
 # include <ccr_meta.h> /* CCR_VERSION, CCR_HAS_BITGROOM, ... */
 #endif /* !ENABLE_CCR */
 
-#if ENABLE_NEP
-# include <nep.h> /* netCDF Expansion Pack prototypes */
-#endif /* !ENABLE_NEP */
+#if ENABLE_NEPCOMPRESS
+# include <nep_compress.h> /* netCDF Expansion Pack prototypes */
+#endif /* !ENABLE_NEPCOMPRESS */
 
 /* Quantization tokens introduced in netcdf.h 4.9.0 ~202206 */
 #ifndef NC_NOQUANTIZE

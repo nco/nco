@@ -648,6 +648,8 @@ HAVE_MAKEINFO
 NCOXX
 NCO_CXX
 PATH_TO_NCGEN
+ENABLE_NXCDF_FALSE
+ENABLE_NXCDF_TRUE
 ENABLE_NEP_FALSE
 ENABLE_NEP_TRUE
 ENABLE_CCR_FALSE
@@ -840,6 +842,7 @@ enable_gsl
 with_hdf5_plugin_path
 enable_ccr
 enable_nep
+enable_nxcdf
 enable_regex
 enable_udunits
 enable_udunits2
@@ -1535,6 +1538,7 @@ Optional Features:
   --enable-gsl            Build-in GSL support if possible [default=yes]
   --enable-ccr            Build-in CCR support if possible [default=no]
   --enable-nep            Build-in NEP support if possible [default=no]
+  --enable-nxcdf          Build-in nxCDF support if possible [default=no]
   --enable-regex          Allow extended regular expressions [default=yes]
   --enable-udunits        Build-in UDUnits2 support if possible [default=no]
   --enable-udunits2       Build-in UDUnits2 support if possible [default=yes]
@@ -21682,8 +21686,8 @@ echo "########################################"
 echo "#     Testing for NEP support          #"
 echo "########################################"
 # Begin NEP
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether netCDF Expansion Pack should be used" >&5
-printf %s "checking whether netCDF Expansion Pack should be used... " >&6; }
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether netCDF Expansion Pack (NEP) should be used" >&5
+printf %s "checking whether netCDF Expansion Pack (NEP) should be used... " >&6; }
 # Check whether --enable-nep was given.
 if test ${enable_nep+y}
 then :
@@ -21697,7 +21701,22 @@ test "x$enable_nep" = xyes || enable_nep=no
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $enable_nep" >&5
 printf '%s\n' "$enable_nep" >&6; }
 
-# Check for NEP library
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether nxCDF should be used" >&5
+printf %s "checking whether nxCDF should be used... " >&6; }
+# Check whether --enable-nxcdf was given.
+if test ${enable_nxcdf+y}
+then :
+  enableval=$enable_nxcdf; enable_nxcdf=${enableval}
+else case e in #(
+  e) enable_nxcdf=no ;;
+esac
+fi
+
+test "x$enable_nxcdf" = xyes || enable_nxcdf=no
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $enable_nxcdf" >&5
+printf '%s\n' "$enable_nxcdf" >&6; }
+
+# Check for NEP and nxCDF library
 if test "x$enable_nep" = xyes; then
     CPPFLAGS_backup="${CPPFLAGS}"
     LIBS_backup="${LIBS}"
@@ -21711,6 +21730,17 @@ printf '%s\n' "#define HAVE_NEP_H 1" >>confdefs.h
 
 else case e in #(
   e) nco_have_nep=no ;;
+esac
+fi
+
+    ac_fn_c_check_header_compile "$LINENO" "nxcdf.h" "ac_cv_header_nxcdf_h" "$ac_includes_default"
+if test "x$ac_cv_header_nxcdf_h" = xyes
+then :
+
+printf '%s\n' "#define HAVE_NXCDF_H 1" >>confdefs.h
+
+else case e in #(
+  e) nco_have_nxcdf=no ;;
 esac
 fi
 
@@ -21813,7 +21843,7 @@ return NXCDF_rename_dim ();
   return 0;
 }
 _ACEOF
-for ac_lib in '' nxcdf
+for ac_lib in '' ncnxcdf
 do
   if test -z "$ac_lib"; then
     ac_res="none required"
@@ -21849,7 +21879,7 @@ ac_res=$ac_cv_search_NXCDF_rename_dim
 if test "$ac_res" != no
 then :
   test "$ac_res" = "none required" || LIBS="$ac_res $LIBS"
-  enable_nep=yes
+  enable_nxcdf=yes
 else case e in #(
   e) { printf '%s\n' "$as_me:${as_lineno-$LINENO}: Cannot find or link to nxCDF library, set CPPFLAGS/LDFLAGS" >&5
 printf '%s\n' "$as_me: Cannot find or link to nxCDF library, set CPPFLAGS/LDFLAGS" >&6;} ;;
@@ -21857,9 +21887,10 @@ esac
 fi
 
     test "x$enable_nep" = xyes || enable_nep=no
+    test "x$enable_nxcdf" = xyes || enable_nxcdf=no
     if test "x$enable_nep" = xno; then
-	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: NEP support disabled (missing/unusable library or header file)" >&5
-printf '%s\n' "$as_me: WARNING: NEP support disabled (missing/unusable library or header file)" >&2;}
+	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: NEP and nxCDF support disabled (missing/unusable library or header file)" >&5
+printf '%s\n' "$as_me: WARNING: NEP and nxCDF support disabled (missing/unusable library or header file)" >&2;}
 	CPPFLAGS="${CPPFLAGS_backup}"
 	LIBS="${LIBS_backup}"
 	LDFLAGS="${LDFLAGS_backup}"
@@ -21867,6 +21898,11 @@ printf '%s\n' "$as_me: WARNING: NEP support disabled (missing/unusable library o
     if test "x$enable_nep" = xyes; then
 
 printf '%s\n' "#define ENABLE_NEP 1" >>confdefs.h
+
+    fi
+    if test "x$enable_nxcdf" = xyes; then
+
+printf '%s\n' "#define ENABLE_NXCDF 1" >>confdefs.h
 
     fi
 fi
@@ -21878,7 +21914,15 @@ else
   ENABLE_NEP_FALSE=
 fi
 
-# End NEP
+ if test "x$enable_nxcdf" = xyes; then
+  ENABLE_NXCDF_TRUE=
+  ENABLE_NXCDF_FALSE='#'
+else
+  ENABLE_NXCDF_TRUE='#'
+  ENABLE_NXCDF_FALSE=
+fi
+
+# End NEP and nxCDF
 
 # Begin rx
 # Check to enable regular expression stuff, allow user to override
@@ -22933,6 +22977,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${ENABLE_NEP_TRUE}" && test -z "${ENABLE_NEP_FALSE}"; then
   as_fn_error $? "conditional \"ENABLE_NEP\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${ENABLE_NXCDF_TRUE}" && test -z "${ENABLE_NXCDF_FALSE}"; then
+  as_fn_error $? "conditional \"ENABLE_NXCDF\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 

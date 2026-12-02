@@ -37,6 +37,7 @@
      scp ~/nco/src/nco/ncap_lex.l goldhill.cgd.ucar.edu:nco/src/nco
      scp ~/nco/src/nco/ncap_lex.l krein.math.uci.edu:nco/src/nco
 
+     flex -Pnco_yy --stdout ~/nco/src/nco/ncap_lex.l > ~/nco/src/nco/ncap_lex.c
      flex --stdout ~/nco/src/nco/ncap_lex.l > ~/nco/src/nco/ncap_lex.c
      flex --header-file=${HOME}/nco/src/nco/ncap_lex.h --stdout ~/nco/src/nco/ncap_lex.l > ~/nco/src/nco/ncap_lex.c
      NB: flex with -Cf or -CF not -I if this scanner will not be interactive */
@@ -168,7 +169,7 @@ XPN [eE][+-]?[0-9]+
 \#include {
   /* INCLUDE is exclusive start state for obtaining #include filename */
   BEGIN INCLUDE;
-} /* end include */
+} /* !include */
 <INCLUDE>[ \t]* /* Eat whitespace */
 <INCLUDE>[^ \t\n]+ {
   /* Get include file name */
@@ -198,7 +199,7 @@ XPN [eE][+-]?[0-9]+
   nco_yy_switch_to_buffer(yy_create_buffer(yyin,YY_BUF_SIZE));
   /* Return to default state, known as INITIAL state or 0 state LMB92 p. 43 */    
   BEGIN INITIAL;
-} /* end enter #include file */
+} /* !enter #include file */
 
 <<EOF>> {
   /* NB: AT&T lex does not appear to have <EOF> rules */
@@ -225,7 +226,7 @@ XPN [eE][+-]?[0-9]+
     /* Switch back to parent buffer */
     nco_yy_switch_to_buffer(ncl_stk[ncap_ncl_dpt_crr]);
   } /* endelse */
-} /* end <EOF> */
+} /* !<EOF> */
 
 "/*" {
    /* CCOMMENT is exclusive start state for C comments LMB92 p. 172
@@ -244,7 +245,7 @@ XPN [eE][+-]?[0-9]+
 <CCOMMENT>"*/" {
   /* Return to default state, known as INITIAL state or 0 state LMB92 p. 43 */
   BEGIN INITIAL;
-} /* end CCOMMENT start state rules */
+} /* !CCOMMENT start state rules */
 
 "(/" {
   /* Dimension list */
@@ -253,14 +254,14 @@ XPN [eE][+-]?[0-9]+
   BEGIN DMN_LST;
 
   return IGNORE; 
-} /* End dimension list */
+} /* !dimension list */
 <DMN_LST>[ \t\n]* /* Eat whitespace */
 <DMN_LST>"/)" {
   if(nco_dbg_lvl_get() > 0) (void)fprintf(stderr,"Exiting DMN_LST with %s\n",yytext);
 
   /* Return to default state, known as INITIAL state or 0 state LMB92 p. 43 */    
   BEGIN INITIAL;
-} /* End dimension list */
+} /* !dimension list */
 <DMN_LST>[^\]\n]*[\]\n]/"/)" {
 /*<DMN_LST>{LPH}{LPHDGT}*[ \t\n]*[,]?[ \t\n]* {*/
   /* Recognize dimension lists */
@@ -272,7 +273,7 @@ XPN [eE][+-]?[0-9]+
  end_dmn_lst: /* Errors encountered during LHS processing jump to here */
   /* Return to default state, known as INITIAL state or 0 state LMB92 p. 43 */    
   BEGIN INITIAL;
-} /* end dimension list */
+} /* !dimension list */
 
 \n { 
   /* NB: Remaining rules are default state, also known as INITIAL state, or 0 state */
@@ -305,7 +306,7 @@ XPN [eE][+-]?[0-9]+
     (void)fprintf(stderr,"Made   string: %s\n",lval_ptr->sng);
   } /* endif */
   return SNG;
-} /* end quoted strings */
+} /* !quoted strings */
 
 {DGT}*\.{DGT}*({XPN})?[LlDd]?|{DGT}*({XPN})[LlDd]? {
   /* double or long double */
@@ -328,7 +329,7 @@ XPN [eE][+-]?[0-9]+
   if(*sng_cnv_rcd) nco_sng_cnv_err(yytext,"strtod",sng_cnv_rcd);
   lval_ptr->scv.type=NC_DOUBLE;
   return SCV;
-} /* end double or long double */
+} /* !double or long double */
 
 {DGT}*\.{DGT}*({XPN})?[Ff]|{DGT}*({XPN})[Ff] {
   /* float */
@@ -342,7 +343,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.f=float_tkn;
   lval_ptr->scv.type=NC_FLOAT;
   return SCV;
-} /* end float */
+} /* !float */
 
 {DGT}+("LL"|"ll") {
   /* int64 */
@@ -355,7 +356,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.i=int64_tkn;
   lval_ptr->scv.type=NC_INT64;
   return SCV;
-} /* end int64 */
+} /* !int64 */
 
 {DGT}+("ULL"|"ull") {
   /* uint64 */
@@ -368,7 +369,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.i=uint64_tkn;
   lval_ptr->scv.type=NC_UINT64;
   return SCV;
-} /* end uint64 */
+} /* !uint64 */
 
 {DGT}+[lL]? {
   /* int */
@@ -384,7 +385,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.i=int_tkn;
   lval_ptr->scv.type=NC_INT;
   return SCV;
-} /* end int */
+} /* !int */
 
 {DGT}+([uU]|"ul"|"UL") {
   /* uint */
@@ -397,7 +398,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.ui=uint_tkn;
   lval_ptr->scv.type=NC_UINT;
   return SCV;
-} /* end uint */
+} /* !uint */
 
 {DGT}+[sS] {
   /* short */
@@ -410,7 +411,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.s=short_tkn;
   lval_ptr->scv.type=NC_SHORT;
   return SCV;
-} /* end short */
+} /* !short */
 
 {DGT}+("us"|"US") {
   /* ushort */
@@ -423,7 +424,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.s=short_tkn;
   lval_ptr->scv.type=NC_USHORT;
   return SCV;
-} /* end short */
+} /* !short */
 
 {DGT}+[Bb] {
   /* byte */
@@ -437,7 +438,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.b=byte_tkn;
   lval_ptr->scv.type=NC_BYTE;
   return SCV;                    
-} /* end byte */
+} /* !byte */
 
 {DGT}+("UB"|"ub") {
   /* ubyte */
@@ -451,7 +452,7 @@ XPN [eE][+-]?[0-9]+
   lval_ptr->scv.val.ub=ubyte_tkn;
   lval_ptr->scv.type=NC_UBYTE;
   return SCV;                    
-} /* end ubyte */
+} /* !ubyte */
 
 foo1_zyx {return ABS;} /* Strategy for lexing control statements: 
 1. Look for language control statements (if, while, do, for)
@@ -517,7 +518,7 @@ M_PI {return NAMED_CONSTANT;}
    (void)sprintf(ncap_err_sng,"Warning: Unable to locate function %s. Perhaps %s is a variable?",yytext,yytext);
    (void)nco_yyerror(prs_arg,ncap_err_sng);       
    return EPROVOKE;             
-} /* end functions */
+} /* !functions */
 
 {LPH}{LPHDGT}*@{LPH}{LPHDGT}* { 
   /* Recognize variable attributes, e.g., var_nm@att_nm */
@@ -817,7 +818,7 @@ M_PI {return NAMED_CONSTANT;}
   
   if(0){ /* Remove some compiler warning messages CEWI */
     /* Following two statements remove "defined but not used" messages in ncap_lex.c (lex.yy.c) */
-    (void)yyunput((int)0);
+    //(void)yyunput((int)0);
     /* 20261123 It appears that default compilers on Arch and Mageia Cauldron Linux now abort when yyunput() has two arguments
        This though the function is never called, so either the prototype changed (doubtful) or compilers more strict (likely)
        GitHub user @winslop11 says a single argument yyunput() (one-line above works */
@@ -1004,7 +1005,7 @@ ncap_ncwa_scn /* [fnc] Scan command script, construct I/O lists */
   
   return rcd;
   
-} /* end ncap_ncwa_scn() */
+} /* !ncap_ncwa_scn() */
 
 
 

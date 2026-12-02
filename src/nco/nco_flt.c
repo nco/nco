@@ -22,7 +22,7 @@
    20220609: fxm free() this/these global variables */
 static char *nco_cdc_lst_glb=NULL; /* [sng] List of available filters */
 
-#if (NC_LIB_VERSION < 490) && !ENABLE_NEP
+#if (NC_LIB_VERSION < 490) && !ENABLE_NEPCOMPRESS
 int nc_def_var_bzip2
 (const int nc_id, /* I [ID] netCDF ID */
  const int var_id, /* I [ID] Variable ID */
@@ -1168,21 +1168,21 @@ nco_flt_def_out /* [fnc]  */
       break;
 
     case nco_flt_lz4: /* Accept LZ4 from NEP */
-#if ENABLE_NEP
+#if ENABLE_NEPCOMPRESS
       if(flt_lvl[flt_idx] > 0) rcd+=nc_def_var_lz4(nc_out_id,var_out_id,flt_lvl[flt_idx]);
 #else /* !NEP */
       cdc_has_flt=False;
-#endif /* !ENABLE_NEP */
+#endif /* !ENABLE_NEPCOMPRESS */
       break;
 
     case nco_flt_lzf: /* Accept LZF from NEP */
-#if ENABLE_NEP
+#if ENABLE_NEPCOMPRESS
       if(nco_dbg_lvl_get() >= nco_dbg_std) (void)fprintf(stdout,"%s: DEBUG quark INFO invoking LZF with cmp_sng=%s, flt_nbr=%d, flt_idx=%d, flt_enm=%d, rcd=%d\n",nco_prg_nm_get(),cmp_sng,flt_nbr,flt_idx,(int)flt_alg[flt_idx],rcd);
       if(flt_lvl[flt_idx] > 0) rcd+=nc_def_var_lzf(nc_out_id,var_out_id);
-#else /* !ENABLE_NEP */
+#else /* !ENABLE_NEPCOMPRESS */
       if(nco_dbg_lvl_get() >= nco_dbg_std) (void)fprintf(stdout,"%s: DEBUG quark WARNING LZF requested but could not be invoked cmp_sng=%s, flt_nbr=%d, flt_idx=%d, flt_enm=%d, rcd=%d\n",nco_prg_nm_get(),cmp_sng,flt_nbr,flt_idx,(int)flt_alg[flt_idx],rcd);
       cdc_has_flt=False;
-#endif /* !ENABLE_NEP */
+#endif /* !ENABLE_NEPCOMPRESS */
       break;
 
     case nco_flt_btg: /* BitGroom */
@@ -1368,7 +1368,7 @@ nco_cdc_lst_bld
 #endif /* NC_LIB_VERSION >= 490 */
   
   /* Only call nc_inq_filter_avail() if it exists and might be successful */
-#if ENABLE_NEP || (NC_LIB_VERSION >= 490)
+#if ENABLE_NEPCOMPRESS || (NC_LIB_VERSION >= 490)
     flt_id=H5Z_FILTER_BZIP2;
     rcd=nco_inq_filter_avail_flg(nc_out_id,flt_id);
     if(rcd == NC_NOERR) (void)snprintf(nco_cdc_lst_glb+strlen(nco_cdc_lst_glb),NCO_FLT_SNG_LNG_MAX-strlen(nco_cdc_lst_glb),"%s",", Bzip2"); else if(nco_dbg_lvl_get() >= nco_dbg_fl) (void)fprintf(stdout,"%s: WARNING %s reports nco_inq_filter_avail() did not find %s filter (with HDF5 filter ID = %u) as an HDF5 shared library filter. %s\n",nco_prg_nm_get(),fnc_nm,nco_flt_id2nm(flt_id),flt_id,hlp_txt);

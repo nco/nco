@@ -722,23 +722,30 @@ echo "########################################"
 echo "#     Testing for NEP support          #"
 echo "########################################"
 # Begin NEP
-AC_MSG_CHECKING([whether netCDF Expansion Pack should be used])
+AC_MSG_CHECKING([whether netCDF Expansion Pack (NEP) should be used])
 AC_ARG_ENABLE([nep],AS_HELP_STRING([--enable-nep],[Build-in NEP support if possible [default=no]]),enable_nep=${enableval},enable_nep=no)
 test "x$enable_nep" = xyes || enable_nep=no
 AC_MSG_RESULT([$enable_nep])
 
-# Check for NEP library
+AC_MSG_CHECKING([whether nxCDF should be used])
+AC_ARG_ENABLE([nxcdf],AS_HELP_STRING([--enable-nxcdf],[Build-in nxCDF support if possible [default=no]]),enable_nxcdf=${enableval},enable_nxcdf=no)
+test "x$enable_nxcdf" = xyes || enable_nxcdf=no
+AC_MSG_RESULT([$enable_nxcdf])
+
+# Check for NEP and nxCDF library
 if test "x$enable_nep" = xyes; then
     CPPFLAGS_backup="${CPPFLAGS}"
     LIBS_backup="${LIBS}"
     LDFLAGS_backup="${LDFLAGS}"
     LDFLAGS="-L${HDF5_PLUGIN_PATH} ${LDFLAGS}"
     AC_CHECK_HEADER([nep.h],AC_DEFINE([HAVE_NEP_H],1,[Define to 1 if <nep.h> is present]),nco_have_nep=no)
+    AC_CHECK_HEADER([nxcdf.h],AC_DEFINE([HAVE_NXCDF_H],1,[Define to 1 if <nxcdf.h> is present]),nco_have_nxcdf=no)
     AC_SEARCH_LIBS([nc_get_var_float16], [nep], [enable_nep=yes], [AC_MSG_NOTICE([Cannot find or link to NEP library, set CPPFLAGS/LDFLAGS])])
-    AC_SEARCH_LIBS([NXCDF_rename_dim], [nxcdf], [enable_nep=yes], [AC_MSG_NOTICE([Cannot find or link to nxCDF library, set CPPFLAGS/LDFLAGS])])
+    AC_SEARCH_LIBS([NXCDF_rename_dim], [ncnxcdf], [enable_nxcdf=yes], [AC_MSG_NOTICE([Cannot find or link to nxCDF library, set CPPFLAGS/LDFLAGS])])
     test "x$enable_nep" = xyes || enable_nep=no
+    test "x$enable_nxcdf" = xyes || enable_nxcdf=no
     if test "x$enable_nep" = xno; then
-	AC_MSG_WARN([NEP support disabled (missing/unusable library or header file)])
+	AC_MSG_WARN([NEP and nxCDF support disabled (missing/unusable library or header file)])
 	CPPFLAGS="${CPPFLAGS_backup}"
 	LIBS="${LIBS_backup}"  
 	LDFLAGS="${LDFLAGS_backup}"  
@@ -746,9 +753,13 @@ if test "x$enable_nep" = xyes; then
     if test "x$enable_nep" = xyes; then
 	AC_DEFINE(ENABLE_NEP,1,Compile operators with NEP support)
     fi
+    if test "x$enable_nxcdf" = xyes; then
+	AC_DEFINE(ENABLE_NXCDF,1,Compile operators with nxCDF support)
+    fi
 fi
 AM_CONDITIONAL(ENABLE_NEP, [test "x$enable_nep" = xyes])
-# End NEP
+AM_CONDITIONAL(ENABLE_NXCDF, [test "x$enable_nxcdf" = xyes])
+# End NEP and nxCDF
 
 # Begin rx
 # Check to enable regular expression stuff, allow user to override
