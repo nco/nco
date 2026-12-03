@@ -4,6 +4,8 @@
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
 	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix; nrm_typ=ovarea';git push --tags
 
+	* ncremap: Make unknown normalization attribute non-fatal
+
 	* ncremap: Handle new MBTR 5.7.0 normalization attribute = 'ovarea'
 
 2026-12-02  Charlie Zender  <zender@uci.edu>

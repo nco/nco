@@ -4534,6 +4534,7 @@ nco_rgr_wgt /* [fnc] Regrid with external weights */
     /* 20230906: https://github.com/esmf-org/esmf/issues/170
        @oehmke's suggestion was to use normalization = "N/A" for anything other than conservative maps */
     if(strstr(att_val,"none") || strstr(att_val,"N/A")) nco_rgr_nrm_typ=nco_rgr_nrm_none;
+    if(nco_rgr_nrm_typ == nco_rgr_nrm_nil) (void)fprintf(stdout,"%s: WARNING %s reports map global attribute %s = %s does not match known normalization types \"fracarea\", \"destarea\", \"ovarea\", \"none\", or \"N/A\". Proceeding anyway...\n",nco_prg_nm_get(),fnc_nm,cnv_sng,att_val);
     if(att_val) att_val=(char *)nco_free(att_val);
   }else{
     /* 20150712: Tempest does not store a normalization attribute
