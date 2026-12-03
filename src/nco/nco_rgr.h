@@ -104,6 +104,7 @@ extern "C" {
     nco_rgr_nrm_nil=0,
     nco_rgr_nrm_fracarea, /* [] Allowed and explained by SCRIP */
     nco_rgr_nrm_destarea, /* [] Only option supported by ESMF, ignored when non-conservative methods used */
+    nco_rgr_nrm_overlaparea, /* [] Overlap area, used by MOABTempest since ~202612 */
     nco_rgr_nrm_none, /* [] Allowed and explained by SCRIP */
     nco_rgr_nrm_unknown, /* Tempest */
   } nco_rgr_nrm_typ_enm;
