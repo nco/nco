@@ -178,7 +178,7 @@ C code." */
 # define NC_STD_REF     30
 #endif
 
-#if defined(__BFLT16_MAX__)
+#if defined(__BFLT16_MANT_DIG__)
 #define NCO_HAVE_NATIVE_BFLOAT16 1
 typedef __bf16 nco_bfloat16;
 #else
@@ -186,7 +186,7 @@ typedef __bf16 nco_bfloat16;
 typedef uint16_t nco_bfloat16;
 #endif
 
-#if defined(__FLT16_MAX__)
+#if defined(__FLT16_MANT_DIG__)
 #define NCO_HAVE_NATIVE_FLOAT16 1
 typedef _Float16 nco_float16;
 #else
@@ -230,6 +230,12 @@ typedef uint16_t nco_float16;
 #define NCO_TYP_INT64 8
 #define NCO_TYP_UINT64 9
 #define NCO_TYP_STRING 10
+
+/* 20261202 Added to support most useful NEP types */
+#define NCO_TYP_FLOAT16 11
+#define NCO_TYP_BFLOAT16 12
+#define NCO_TYP_COMPLEX 13
+#define NCO_TYP_DOUBLECOMPLEX 14
 
 /* Tokens to give semantic compatibility between easy- and hard-to-handle types
    i.e., nco_short is always short and easy-to-handle */

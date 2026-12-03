@@ -640,7 +640,7 @@ nco_fmt_sng_xtn /* [fnc] Convert netCDF file format enum to extended, user-frien
   case NC_FORMAT_NETCDF4_CLASSIC:
     return "netCDF-4 classic model = NC_FORMAT_NETCDF4_CLASSIC. This is a hybrid of Unidata's Enhanced Data Model that implements the netCDF4 storage format yet only allows data types from the Unidata's Classic Model: https://docs.unidata.ucar.edu/netcdf-c/current/netcdf_data_model.html. Chunking and compression are supported. This format has no variable-size limitations of real-world import.";
   case NC_FORMAT_CDF5:
-    return "cdf5 = NC_FORMAT_CDF5 = CDF5 = PnetCDF = PIO. This is third generation (and most modern and capacious) format of Unidata's Classic Data Model, https://docs.unidata.ucar.edu/netcdf-c/current/netcdf_data_model.html. Chunking and compression are not supported. This format has no variable-size limitations of real-world import.";
+    return "cdf5 = NC_FORMAT_CDF5 = CDF5 = PnetCDF = PIO. This is the third generation (and most modern and capacious) format of Unidata's Classic Data Model, https://docs.unidata.ucar.edu/netcdf-c/current/netcdf_data_model.html. Chunking and compression are not supported. This format has no variable-size limitations of real-world import.";
   default: nco_dfl_case_nc_type_err(); break;
   } /* !fl_fmt */
 
@@ -2633,7 +2633,8 @@ nco_get_var(const int nc_id,const int var_id,void * const vp,const nc_type var_t
   /* Purpose: Wrapper for nc_get_var_*() */
   const char fnc_nm[]="nco_get_var()";
   int rcd=NC_NOERR;
-  if(var_typ <= NC_MAX_ATOMIC_TYPE){
+  /* 20261202 Change from <= NC_MAX_ATOMIC_TYPE to < NC_FIRSTUSERTYPEID */
+  if(var_typ < NC_FIRSTUSERTYPEID){
     switch(var_typ){
     case NC_FLOAT: rcd=nc_get_var_float(nc_id,var_id,(float *)vp); break;
     case NC_DOUBLE: rcd=nc_get_var_double(nc_id,var_id,(double *)vp); break;
@@ -2655,6 +2656,13 @@ nco_get_var(const int nc_id,const int var_id,void * const vp,const nc_type var_t
     case NC_COMPOUND:
       rcd=nc_get_var(nc_id,var_id,(void *)vp); break;
 #endif /* !ENABLE_NETCDF4 */
+#ifdef ENABLE_NEP
+# if 0
+      /* 20261202 Compiler cannot find prototypes for these functions, despite inclusion of nep.h header */
+    case NC_FLOAT16: rcd=NCO_GET_VAR_FLOAT16(nc_id,var_id,(nco_float16 *)vp); break;
+    case NC_BFLOAT16: rcd=NCO_GET_VAR_BFLOAT16(nc_id,var_id,(nco_bfloat16 *)vp); break;
+# endif /* !0 */
+#endif /* !ENABLE_NEP */
     default: nco_dfl_case_nc_type_err(); break;
     } /* end switch */
   }else{

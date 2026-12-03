@@ -1,5 +1,9 @@
 2026-12-02  Charlie Zender  <zender@uci.edu>
 
+	* nco_netcdf.c: Change from <= NC_MAX_ATOMIC_TYPE to < NC_FIRSTUSERTYPEID
+
+	* nco_netcdf.c: Start merging float16/bfloat16 into NCO I/O wrappers
+
 	* NCO 5.4.3-alpha02 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
 	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix';git push --tags

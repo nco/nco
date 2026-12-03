@@ -57,6 +57,10 @@
 #if NC_LIB_VERSION >= 474
 # include <netcdf_filter.h> /* netCDF filters */	 
 #endif /* !4.7.4 */
+#if ENABLE_NEP
+# include <nep.h> /* netCDF Expansion Pack prototypes */
+# include <nxcdf.h> /* nxCDF prototypes */
+#endif /* !ENABLE_NEP */
 #ifdef ENABLE_MPI
 # include <mpi.h> /* MPI definitions */
 # include <netcdf_par.h> /* Parallel netCDF definitions */
