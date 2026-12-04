@@ -1,5 +1,9 @@
 2026-12-04  Charlie Zender  <zender@uci.edu>
 
+	* NCO 5.4.3-alpha03 release procedure:
+	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
+	git tag -a 5.4.3-alpha03 -m '';git push --tags
+
 	* NCO 5.4.3-alpha02 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
 	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix; nrm_typ=ovarea, nrm_typ unk non-fatal';git push --tags
