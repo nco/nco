@@ -960,10 +960,11 @@ function ncdmnlst { ncks --cdl -m ${1} | cut -d ':' -f 1 | cut -d '=' -s -f 1 ; 
 function nchasvar { ncks --trd -C -m -v ${1} ${2} | grep -E ': type' | cut -f 1 -d ' ' | sed 's/://' ; }
 
 function grd_fmt_get {
-    # Purpose: Return enumerated grid format type as either nc3, nc4, trg, exo
+    # Purpose: Return enumerated grid format type as either nc3, nc4, trg, exo, or h5m
     # Usage: grd_fmt_get ${fl_nm}
     # nc3 = SCRIP netCDF3 (usually has a .nc suffix)
     # nc4 = SCRIP netCDF4 (usually has a .nc suffix)
+    # h5m = MOAB HDF5 format (always has a .h5m suffix)
     # trg = TempestRemap Exodus format (usually has a .g suffix)
     # exo = Exodus native format (usually has a .exo suffix)
     local arg_nbr=$#
@@ -1009,6 +1010,19 @@ function mbt_nc42nc4_chk {
 	mbt_nc42nc4='Yes'
     fi # !nc4
 } # !mbt_nc42nc4_chk()
+
+function mbt_nc2nc_chk {
+    # Determine whether both existing grids are SCRIP netCDF4 files
+    grd_src_fmt=$(grd_fmt_get "${grd_src}")
+    grd_dst_fmt=$(grd_fmt_get "${grd_dst}")
+    # 20261121: Use if-statement, not [[ ]] && ..., so function returns 0 when grids are not both netCDF4
+    # Otherwise final [[ ]] returns 1, which triggers errexit and hnd_err() in caller
+    if [[ ${grd_src_fmt} == "nc3" || ${grd_src_fmt} == "nc4" ]]; then
+	if [[ ${grd_dst_fmt} == "nc3" || ${grd_dst_fmt} == "nc4" ]]; then
+	    mbt_nc2nc='Yes'
+	fi # !dst
+    fi # !src
+} # !mbt_nc2nc_chk()
 
 function mbt_dst2h5m {
     # Pre-process destination grid to MOAB H5M format when required
@@ -2694,7 +2708,7 @@ if [[ ${dbg_lvl:-} -ge 2 ]]; then
     printf "dbg: msk_dst  = ${msk_dst}\n"
     printf "dbg: msk_out  = ${msk_out}\n"
     printf "dbg: msk_src  = ${msk_src}\n"
-    printf "dbg: nc42nc4  = ${mbt_nc42nc4}\n"
+    printf "dbg: nc2nc    = ${mbt_nc2nc}\n"
     printf "dbg: ncc_flg  = ${ncc_flg}\n"
     printf "dbg: nco_opt  = ${nco_opt}\n"
     printf "dbg: nd_nbr   = ${nd_nbr}\n"
@@ -3087,10 +3101,10 @@ fi # !rrg
 # NB: Unlike source grid, destination grid never changes in file-loop, so pre-process here when source grid is available
 if [[ ${map_mk:-} == 'Yes' ]] && { [[ ${grd_src_usr_flg:-} == 'Yes' ]] || [[ ${prc_typ:-} == 'rrg' ]]; }; then
     if [[ ${wgt_typ:-} == 'mbtempest' ]]; then
-	mbt_nc42nc4_chk
-	if [[ ${mbt_nc42nc4} != 'Yes' ]]; then
+	mbt_nc2nc_chk
+	if [[ ${mbt_nc2nc} != 'Yes' ]]; then
 	    mbt_dst2h5m
-	fi # !mbt_nc42nc4
+	fi # !mbt_nc2nc
     fi # !mbtempest
 fi # !grd_src
 
@@ -3125,7 +3139,7 @@ if [[ ${grd_src_usr_flg:-} == 'Yes' ]] || [[ ${prc_typ:-} == 'rrg' ]]; then
     elif [[ ${wgt_typ:-} == 'nco' ]]; then 
 	cmd_map[${fl_idx}]="${wgt_cmd} ${wgt_opt} --thr_nbr=${thr_nbr} ${nco_opt} --grd_src=\"${grd_src}\" --grd_dst=\"${grd_dst}\" --map_fl=\"${map_fl}\" ${msh_opt} ${rgr_opt} \"${dmm_fl}\" \"${tmp_out_fl}\"${devnull}"
     elif [[ ${wgt_typ:-} == 'mbtempest' ]]; then 
-	if [[ ${mbt_nc42nc4} != 'Yes' ]]; then
+	if [[ ${mbt_nc2nc} != 'Yes' ]]; then
 	    # 20210827 Pre-process input .nc, .g, and .h5m files to partitioned .h5m files
 	    if [[ ${grd_src:-} == *.g ]] || [[ ${grd_src:-} == *.exo ]] || [[ ${grd_src:-} == *".nc"* ]]; then
 		[[ ${grd_src:-} == *.g ]] && grd_src_h5m_tmp="${grd_src/.g/.h5m}"
@@ -3173,7 +3187,7 @@ if [[ ${grd_src_usr_flg:-} == 'Yes' ]] || [[ ${prc_typ:-} == 'rrg' ]]; then
 		grd_src=${grd_src_prt_tmp}
 		grd_dst=${grd_dst_prt_tmp}
 	    fi # !grd_src
-	fi # !mbt_nc42nc4
+	fi # !mbt_nc2nc
 	cmd_map[${fl_idx}]="${wgt_cmd} --type ${mbt_typ_map} --weights --load \"${grd_src}\" --load \"${grd_dst}\" ${wgt_opt} --file \"${map_fl}\"${devnull}"
     elif [[ ${wgt_typ:-} == 'tempest' ]]; then 
     	cmd_msh[${fl_idx}]="${cmd_msh_tps} ${msh_opt_tps} --a \"${grd_src}\" --b \"${grd_dst}\" --out \"${msh_fl}\"${devnull}"
@@ -3361,15 +3375,15 @@ for ((bch_idx=0;bch_idx<bch_nbr;bch_idx++)); do
 		fi # !dbg
 
 		if [[ ${wgt_typ:-} == 'mbtempest' ]]; then
-		    mbt_nc42nc4_chk
-		    if [[ ${mbt_nc42nc4} != 'Yes' ]]; then
+		    mbt_nc2nc_chk
+		    if [[ ${mbt_nc2nc} != 'Yes' ]]; then
 			mbt_dst2h5m
-		    fi # !mbt_nc42nc4
+		    fi # !mbt_nc2nc
 		fi # !mbtempest
 
 		# If source grid was just inferred in preceding block, convert and partition it
 		# Duplicate code of mbtempest source grid blocks above
-		if [[ ${wgt_typ:-} == 'mbtempest' && ${mbt_nc42nc4} != 'Yes' ]]; then 
+		if [[ ${wgt_typ:-} == 'mbtempest' && ${mbt_nc2nc} != 'Yes' ]]; then 
 		    # 20210827 Pre-process input .nc, .g, and .h5m files to partitioned .h5m files
 		    if [[ ${grd_src:-} == *.g ]] || [[ ${grd_src:-} == *.exo ]] || [[ ${grd_src:-} == *".nc"* ]]; then
 			[[ ${grd_src:-} == *.g ]] && grd_src_h5m_tmp="${grd_src/.g/.h5m}"

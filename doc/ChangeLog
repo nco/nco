@@ -1,8 +1,12 @@
-2026-12-03  Charlie Zender  <zender@uci.edu>
+2026-12-04  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.3-alpha02 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
-	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix; nrm_typ=ovarea';git push --tags
+	git tag -a 5.4.3-alpha02 -m 'all: nxCDF; ncap_lex.l: yyunput() fix; ncremap: mbt_nc42nc4_chk() fix; nrm_typ=ovarea, nrm_typ unk non-fatal';git push --tags
+
+	* ncremap: Change nc42nc4 requirement to nc2nc to fully exploit MOAB 5.7.0 parallel reads
+
+2026-12-03  Charlie Zender  <zender@uci.edu>
 
 	* ncremap: Make unknown normalization attribute non-fatal
 
