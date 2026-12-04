@@ -665,7 +665,7 @@ map_trn_fl='' # [sng] Map-file transpose (for Tempest)
 map_mk='No' # [flg] Generate map-file (i.e., map does not yet exist)
 map_usr_flg='No' # [flg] User supplied argument to --map option
 map_xmp='map.nc' # [sng] Map-file for examples
-mbt_nc42nc4='No' # [sng] Source and destination grids are both netCDF4 SCRIP
+mbt_nc2nc='No' # [sng] Source and destination grids are both netCDF4 SCRIP
 mbt_grd_nc4='No' # [sng] Either grid for MOAB mbconvert to read is netCDF4 format
 mbt_grd_rd_srl='No' # [sng] MOAB mbconvert is to read grids in serial
 mbt_typ_grd=0 # [flg] mbtempest mesh type (CS=0, RLL=1, ICO=2, OVERLAP_FILES=3, OVERLAP_MEMORY=4, OVERLAP_MOAB=5])
