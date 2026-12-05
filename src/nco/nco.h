@@ -996,6 +996,8 @@ extern "C" {
     nco_opaque * restrict opqp;
     nco_enum * restrict enmp;
     nco_compound * restrict cpdp;
+    nco_float16 * restrict f16p;
+    nco_bfloat16 * restrict bf16p;
     void * restrict vp;
   } ptr_unn;
 
@@ -1013,6 +1015,8 @@ extern "C" {
     nco_int64 i64;
     nco_uint64 ui64;
     nco_string sng;
+    nco_float16 f16;
+    nco_bfloat16 bf16;
   } val_unn;
 
   /* Scalar value structure */
