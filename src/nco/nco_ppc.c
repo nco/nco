@@ -989,6 +989,8 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	  //prc_bnr_xpl_rqr=abs((int)floor(xpn_bs2+mnt_log10_prx*bit_per_dgt)+1-qnt_pwr);
 #endif /* !1 */ 
 	  bit_xpl_nbr_zro=bit_xpl_nbr_sgn-prc_bnr_xpl_rqr;
+	  /* 20261215: No bits to round (e.g., NC_FLOAT NSD=7); negative shift is UB */
+	  if(bit_xpl_nbr_zro <= 0) continue;
 	  msk_f32_u32_zro=0u; /* Zero all bits */
 	  msk_f32_u32_zro=~msk_f32_u32_zro; /* Turn all bits to ones */
 	  /* Bit Shave mask for AND: Left shift zeros into bits to be rounded, leave ones in untouched bits */
@@ -1165,6 +1167,8 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	  prc_bnr_xpl_rqr= mnt_fabs == 0.0 ? 0 : abs((int)floor(xpn_bs2-bit_per_dgt*mnt_log10_fabs)-qnt_pwr); /* Protect against mnt = -0.0 */
 	  prc_bnr_xpl_rqr--; /* 20211003 Reduce formula result by 1 bit: Passes all tests, improves CR by ~10% */
 	  bit_xpl_nbr_zro=bit_xpl_nbr_sgn-prc_bnr_xpl_rqr;
+	  /* 20261215: No bits to round (e.g., NC_FLOAT NSD=7); negative shift is UB */
+	  if(bit_xpl_nbr_zro <= 0) continue;
 	  msk_f64_u64_zro=0ull; /* Zero all bits */
 	  msk_f64_u64_zro=~msk_f64_u64_zro; /* Turn all bits to ones */
 	  /* Bit Shave mask for AND: Left shift zeros into bits to be rounded, leave ones in untouched bits */
