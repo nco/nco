@@ -493,6 +493,14 @@ variables:
 	double ppc_zro_ngt_nan_dbl(time);
 	ppc_zro_ngt_nan_dbl:long_name = "array of double precision floating point NaNs and negative zeros";
 
+	float ppc_inf_flt(time);
+	ppc_inf_flt:long_name = "array of single precision floating point infinities and largest finite values";
+	ppc_inf_flt:purpose = "test --ppc leaves +/-Inf unchanged and does not round +/-FLT_MAX up to +/-Inf";
+
+	double ppc_inf_dbl(time);
+	ppc_inf_dbl:long_name = "array of double precision floating point infinities and largest finite values";
+	ppc_inf_dbl:purpose = "test --ppc leaves +/-Inf unchanged and does not round +/-DBL_MAX up to +/-Inf";
+
 	int ppc_zro_int(time);
 	ppc_zro_int:long_name = "array of integer zeros";
 
@@ -1645,6 +1653,8 @@ data:
 	ppc_zro_dbl=0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0;
 	ppc_zro_ngt_nan_flt=-0.0,0.0,NaNf,-0.0,0.0,NaNf,-0.0,-0.0,NaNf,3.1415926535897932384626433832795029;
 	ppc_zro_ngt_nan_dbl=-0.0,0.0,NaN,-0.0,0.0,NaN,-0.0,-0.0,NaN,3.14159265358;
+	ppc_inf_flt=1.0,Infinityf,-Infinityf,3.40282347e+38,-3.40282347e+38,0.5,Infinityf,1.0,-Infinityf,2.0;
+	ppc_inf_dbl=1.0,Infinity,-Infinity,1.7976931348623157e+308,-1.7976931348623157e+308,0.5,Infinity,1.0,-Infinity,2.0;
 	ppc_zro_int=0,0,0,0,0,0,0,0,0,0;
 	qnt_flt_tst1=1.1111111;
 	qnt_dbl_tst1=1.111111111111;
