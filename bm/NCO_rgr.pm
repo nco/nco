@@ -3037,6 +3037,19 @@ if($RUN_NETCDF4_TESTS_VERSION_GE_431){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array 			
 	
+#ncks #104b
+# Test Granular BitRound (default --baa=4) keeps NC_FLOAT exact at NSD=7
+# Before fix, values needing all 23 explicit bits (1.0, 0.5, -1.0) gave a negative shift count: 1.0 became 2.0
+# ncks -O -4 -C --baa=4 -v one --ppc default=7 ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s %g -v one ~/foo.nc
+    $dsc_sng="Test Granular BitRound NSD=7 keeps NC_FLOAT 1.0 exact";
+    $tst_cmd[0]="ncks -O $nco_D_flg -4 -C --baa=4 -v one --ppc default=7 $in_pth_arg in.nc %tmp_fl_00";
+    $tst_cmd[1]="ncks -C -H --trd -s %g -v one %tmp_fl_00";
+    $tst_cmd[2]="1";
+    $tst_cmd[3]="SS_OK";   
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array 			
+	
 #ncks #105
 # Test that -x exclusion of coordinate variables only works with -C
 # fxm: -x is not directly tested because it means testing for non-existance in output. how to do this?
