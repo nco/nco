@@ -3023,6 +3023,54 @@ if($RUN_NETCDF4_TESTS_VERSION_GE_431){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array 			
 	
+#ncks #103b
+# Before fix, Inf became -0 and FLT_MAX became Inf
+# ncks -O -4 -C -v ppc_inf_flt --ppc default=3 ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -d time,1,4 -s %g, -v ppc_inf_flt ~/foo.nc
+    $dsc_sng="Test Granular BitRound leaves +/-Inf unchanged and does not round +/-FLT_MAX up to +/-Inf";
+    $tst_cmd[0]="ncks -O $nco_D_flg -4 -C -v ppc_inf_flt --ppc default=3 $in_pth_arg in.nc %tmp_fl_00";
+    $tst_cmd[1]="ncks -C -H --trd -d time,1,4 -s %g, -v ppc_inf_flt %tmp_fl_00";
+    $tst_cmd[2]="inf,-inf,3.40282e+38,-3.40282e+38,";
+    $tst_cmd[3]="SS_OK";   
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array 			
+	
+#ncks #103c
+# Before fix, Inf at an odd index (where BitGroom sets bits) became NaN
+# ncks -O -4 -C --baa=0 -v ppc_inf_flt --ppc default=3 ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -d time,1,2 -s %g, -v ppc_inf_flt ~/foo.nc
+    $dsc_sng="Test BitGroom leaves +/-Inf unchanged";
+    $tst_cmd[0]="ncks -O $nco_D_flg -4 -C --baa=0 -v ppc_inf_flt --ppc default=3 $in_pth_arg in.nc %tmp_fl_00";
+    $tst_cmd[1]="ncks -C -H --trd -d time,1,2 -s %g, -v ppc_inf_flt %tmp_fl_00";
+    $tst_cmd[2]="inf,-inf,";
+    $tst_cmd[3]="SS_OK";   
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array 			
+	
+#ncks #103d
+# Before fix, Inf became -0 and DBL_MAX became Inf
+# ncks -O -4 -C -v ppc_inf_dbl --ppc default=7 ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -d time,1,4 -s %g, -v ppc_inf_dbl ~/foo.nc
+    $dsc_sng="Test Granular BitRound leaves +/-Inf unchanged and does not round +/-DBL_MAX up to +/-Inf";
+    $tst_cmd[0]="ncks -O $nco_D_flg -4 -C -v ppc_inf_dbl --ppc default=7 $in_pth_arg in.nc %tmp_fl_00";
+    $tst_cmd[1]="ncks -C -H --trd -d time,1,4 -s %g, -v ppc_inf_dbl %tmp_fl_00";
+    $tst_cmd[2]="inf,-inf,1.79769e+308,-1.79769e+308,";
+    $tst_cmd[3]="SS_OK";   
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array 			
+	
+#ncks #103e
+# Before fix, scale*DBL_MAX overflowed to Inf
+# ncks -O -4 -C -v ppc_inf_dbl --ppc ppc_inf_dbl=.3 ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -d time,3,4 -s %g, -v ppc_inf_dbl ~/foo.nc
+    $dsc_sng="Test DSD rounding does not round +/-DBL_MAX up to +/-Inf";
+    $tst_cmd[0]="ncks -O $nco_D_flg -4 -C -v ppc_inf_dbl --ppc ppc_inf_dbl=.3 $in_pth_arg in.nc %tmp_fl_00";
+    $tst_cmd[1]="ncks -C -H --trd -d time,3,4 -s %g, -v ppc_inf_dbl %tmp_fl_00";
+    $tst_cmd[2]="1.79769e+308,-1.79769e+308,";
+    $tst_cmd[3]="SS_OK";   
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array 			
+	
 #ncks #104
 # Test NSD attribute does overwrite pre-existing sharper values
 # ncks -4 -O -C --baa=0 -v ppc_dbl,ppc_big --ppc .?=4 --ppc ppc_big=3 ~/nco/data/in.nc ~/foo.nc

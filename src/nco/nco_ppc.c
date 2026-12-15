@@ -445,15 +445,17 @@ nco_ppc_around /* [fnc] Replace op1 values by their values rounded to decimal pr
        rint_arg=scale*op1.fp[idx];
        if(rint_arg > LONG_MIN && rint_arg < LONG_MAX) op1.fp[idx]=(float)lrint(scale*op1.fp[idx])/scale; */
     if(!has_mss_val){
-      if(nco_rth_cnv_get() == nco_rth_flt_flt)
-	for(idx=0L;idx<sz;idx++) op1.fp[idx]=rintf(scalef*op1.fp[idx])/scalef;
-      else
+      if(nco_rth_cnv_get() == nco_rth_flt_flt){
+	for(idx=0L;idx<sz;idx++)
+	  if(fabsf(op1.fp[idx]) < FLT_MAX/scalef) op1.fp[idx]=rintf(scalef*op1.fp[idx])/scalef; /* Larger values would overflow scalef*val and need no rounding */
+      }else{
 	for(idx=0L;idx<sz;idx++) op1.fp[idx]=(float)(rint(scale*op1.fp[idx])/scale); /* Coerce to avoid implicit conversions warning */
+      } /* !nco_rth_cnv_get() */
     }else{
       const float mss_val_flt=*mss_val.fp;
       if(nco_rth_cnv_get() == nco_rth_flt_flt){
 	for(idx=0;idx<sz;idx++)
-	  if(op1.fp[idx] != mss_val_flt)
+	  if(op1.fp[idx] != mss_val_flt && fabsf(op1.fp[idx]) < FLT_MAX/scalef)
 	    op1.fp[idx]=rintf(scalef*op1.fp[idx])/scalef;
       }else{
 	for(idx=0;idx<sz;idx++)
@@ -464,11 +466,11 @@ nco_ppc_around /* [fnc] Replace op1 values by their values rounded to decimal pr
     break;
   case NC_DOUBLE: 
     if(!has_mss_val){
-      for(idx=0L;idx<sz;idx++) op1.dp[idx]=rint(scale*op1.dp[idx])/scale;
+      for(idx=0L;idx<sz;idx++) if(fabs(op1.dp[idx]) < DBL_MAX/scale) op1.dp[idx]=rint(scale*op1.dp[idx])/scale; /* Larger values would overflow scale*val and need no rounding */
     }else{
       const double mss_val_dbl=*mss_val.dp;
       for(idx=0;idx<sz;idx++)
-	if(op1.dp[idx] != mss_val_dbl) op1.dp[idx]=rint(scale*op1.dp[idx])/scale;
+	if(op1.dp[idx] != mss_val_dbl && fabs(op1.dp[idx]) < DBL_MAX/scale) op1.dp[idx]=rint(scale*op1.dp[idx])/scale;
     } /* !has_mss_val */
     break;
   case NC_SHORT:
@@ -830,23 +832,23 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
     case nco_baa_btg:
       /* Bit-Groom: alternately shave and set LSBs */
       for(idx=0L;idx<sz;idx+=2L)
-	/* 20250215 Do not quantize _FillValue, +/- zero, or NaN */
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt))
+	/* 20250215 Do not quantize _FillValue, +/- zero, NaN, or +/- Inf */
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt))
 	  u32_ptr[idx]&=msk_f32_u32_zro;
       for(idx=1L;idx<sz;idx+=2L)
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt))
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt))
 	  u32_ptr[idx]|=msk_f32_u32_one;
       break;
       /* !BitGroom = BTG */
     case nco_baa_shv:
       /* Bit-Shave: always shave LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt)) u32_ptr[idx]&=msk_f32_u32_zro;
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt)) u32_ptr[idx]&=msk_f32_u32_zro;
       break;
     case nco_baa_set:
       /* Bit-Set: always set LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt))
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt))
 	  u32_ptr[idx]|=msk_f32_u32_one;
       break;
     case nco_baa_dgr:
@@ -888,7 +890,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 LOG10_2 dgt_per_bit_dgr */
       for(idx=0L;idx<sz;idx++){
 	/* 20250215: NB DigitRound implementation continues to use double precision "val", isnan(), etc. */
-	if((val_dbl=op1.fp[idx]) != mss_val_cmp_flt && val_dbl != 0.0 && !isnan(val_dbl)){
+	if((val_dbl=op1.fp[idx]) != mss_val_cmp_flt && val_dbl != 0.0 && isfinite(val_dbl)){
 	  /* Algorithm flow chart in DCG19 has equation numbers one less than actual
 	     Equations indicated below are the actual equation numbers in DCG19 */
 
@@ -940,6 +942,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	     However, it is guaranteed to be bias-free for random distributions */
 	  qnt_val=SIGN(val_dbl)*(floor(fabs(val_dbl)/qnt_fct)+0.5)*qnt_fct; /* DGG19 p. 4101 (1) */
 	  /* Implicit conversion casts double to float */
+	  if(!(fabs(qnt_val) <= FLT_MAX)) qnt_val=val_dbl; /* Rounding carried past FLT_MAX (or gave NaN): keep exact value */
 	  op1.fp[idx]=qnt_val;
 	  if(nco_dbg_lvl_get() >= nco_dbg_var){
 	    /* Verify NSD precision guarantee NB: this check increases time ~30% */
@@ -962,7 +965,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	// 20250214: Eliminate floating point exceptions (FPEs) cased by negative zero and NaNf
 	//if((val=op1.fp[idx]) != mss_val_cmp_flt && u32_ptr[idx] != 0U){
 	/* 20250215: NB Granular BitRound implementation continues to use double precision "val_dbl", isnan(), etc. */
-	if((val_dbl=op1.fp[idx]) != mss_val_cmp_flt && val_dbl != 0.0 && !isnan(val_dbl)){
+	if((val_dbl=op1.fp[idx]) != mss_val_cmp_flt && val_dbl != 0.0 && isfinite(val_dbl)){
 	  mnt=frexp(val_dbl,&xpn_bs2); /* DGG19 p. 4102 (8) */
 	  //tbl_idx=0;
 	  //while(mnt_log10_tbl_gbr[tbl_idx][0] < mnt) tbl_idx++;
@@ -996,8 +999,11 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	  /* Bit Set   mask for OR:  Put ones into bits to be set, zeros in untouched bits */
 	  msk_f32_u32_one=~msk_f32_u32_zro;
 	  msk_f32_u32_hshv=msk_f32_u32_one & (msk_f32_u32_zro >> 1); /* Set one bit: the MSB of LSBs */
-	  u32_ptr[idx]+=msk_f32_u32_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
-	  u32_ptr[idx]&=msk_f32_u32_zro; /* Shave it */
+	  /* Skip rounding that would carry into Inf; test bits since op1 aliases u32_ptr */
+	  if(((u32_ptr[idx]+msk_f32_u32_hshv) & 0x7F800000U) != 0x7F800000U){
+	    u32_ptr[idx]+=msk_f32_u32_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
+	    u32_ptr[idx]&=msk_f32_u32_zro; /* Shave it */
+	  } /* !Inf */
 	  qnt_val=op1.fp[idx];
 	  if(nco_dbg_lvl_get() >= nco_dbg_var){
 	    /* Verify NSD precision guarantee NB: this assert() increases time ~30% */
@@ -1018,10 +1024,13 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 Round mantissa, LSBs to zero contributed by Rostislav Kouznetsov 20200711
 	 Round mantissa using IEEE floating-point arithmetic, shave LSB using bit-mask */
       for(idx=0L;idx<sz;idx++){
-	/* 20250215 Do not quantize _FillValue, +/- zero, or NaN */
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt)){
-	  u32_ptr[idx]+=msk_f32_u32_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
-	  u32_ptr[idx]&=msk_f32_u32_zro; /* Shave it */
+	/* 20250215 Do not quantize _FillValue, +/- zero, NaN, or +/- Inf */
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt)){
+	  /* Skip rounding that would carry into Inf; test bits since op1 aliases u32_ptr */
+	  if(((u32_ptr[idx]+msk_f32_u32_hshv) & 0x7F800000U) != 0x7F800000U){
+	    u32_ptr[idx]+=msk_f32_u32_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
+	    u32_ptr[idx]&=msk_f32_u32_zro; /* Shave it */
+	  } /* !Inf */
 	} /* !mss_val_cmp_flt */
       } /* !idx */
       break;
@@ -1032,7 +1041,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 Shave LSBs and set MSB of them
 	 See figures at https://github.com/nco/nco/pull/200 */
       for(idx=0L;idx<sz;idx++){
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && !isnan(val_flt)){
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt)){
 	  u32_ptr[idx]&=msk_f32_u32_zro; /* Shave as normal */
 	  u32_ptr[idx]|=msk_f32_u32_hshv; /* Set MSB of LSBs */
 	} /* !mss_val_cmp_flt */
@@ -1042,7 +1051,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
     case nco_baa_brt: /* JPT 20210102: baa_brt Brute force masking of each individual data point */
       msk_rst32=msk_f32_u32_zro; /* Set mask to original BG mask */
       for(idx=0L;idx<sz;idx+=2L){ // Shave loop
-	if(op1.fp[idx] != 0.0f && op1.fp[idx] != 1.0f && op1.fp[idx] != mss_val_cmp_flt){
+	if(op1.fp[idx] != 0.0f && op1.fp[idx] != 1.0f && op1.fp[idx] != mss_val_cmp_flt && isfinite(op1.fp[idx])){ /* Inf and NaN never meet the stopping test */
 	  raw32=op1.fp[idx];
 	  msk_f32_u32_zro=msk_rst32;
 	  op1.uip[idx]&=msk_f32_u32_zro;
@@ -1067,7 +1076,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	raw32=op1.fp[idx];
 	msk_f32_u32_zro=msk_rst32;
 	msk_f32_u32_one=~msk_f32_u32_zro; 
-	if(op1.fp[idx] != mss_val_cmp_flt && op1.fp[idx] != 0.0f){ /* Never quantize upwards floating point values of zero */
+	if(op1.fp[idx] != mss_val_cmp_flt && op1.fp[idx] != 0.0f && isfinite(op1.fp[idx])){ /* Never quantize upwards floating point values of zero, Inf, or NaN */
 	  op1.uip[idx]|=msk_f32_u32_one;
 	  xpn32=log10f(fabsf(raw32));
 	  flr_xpn32=floorf(xpn32);
@@ -1082,6 +1091,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	    op1.uip[idx]|=msk_f32_u32_one;
 	    if(fabsf((fabsf(raw32)-fabsf(op1.fp[idx]))) >= err_max32) flg_qnt_nxt_bit=False;
 	    if(op1.fp[idx] == 1.0f) flg_qnt_nxt_bit=False;
+	    if(op1.fp[idx] != op1.fp[idx]) flg_qnt_nxt_bit=False; /* Setting bits of values near FLT_MAX reaches NaN, as in NC_DOUBLE loop */
 	    fflush(stdout);
 	  } // !flg_qnt_nxt_bit
 	  if(x) op1.fp[idx]=tmp32;
@@ -1099,22 +1109,22 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
     case nco_baa_btg:
       /* Bit-Groom: alternately shave and set LSBs */
       for(idx=0L;idx<sz;idx+=2L)
-	/* Do not quantize _FillValue, +/- zero, or NaN */
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl))
+	/* Do not quantize _FillValue, +/- zero, NaN, or +/- Inf */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl))
 	  u64_ptr[idx]&=msk_f64_u64_zro;
       for(idx=1L;idx<sz;idx+=2L)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)) /* Never quantize upwards floating point values of zero */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) /* Never quantize upwards floating point values of zero */
 	  u64_ptr[idx]|=msk_f64_u64_one;
       break;
     case nco_baa_shv:
       /* Bit-Shave: always shave LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)) u64_ptr[idx]&=msk_f64_u64_zro;
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) u64_ptr[idx]&=msk_f64_u64_zro;
       break;
     case nco_baa_set:
       /* Bit-Set: always set LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)) /* Never quantize upwards floating point values of zero */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) /* Never quantize upwards floating point values of zero */
 	  u64_ptr[idx]|=msk_f64_u64_one;
       break;
     case nco_baa_dgr:
@@ -1124,7 +1134,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 3. Compare u64_ptr (not u32_ptr) to zero
 	 DO NOT EDIT the NC_DOUBLE code except for dp-specific changes, use fp code as template */
       for(idx=0L;idx<sz;idx++){
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)){
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)){
 	  /* Compute number of digits before decimal point of input floating-point value val
 	     Value val = 10^d + eps = sign(val) * 2^xpn_bs2 * mnt, 0.5 <= mnt < 1.0 <--Correct 
 	     Note that DCG19 filter code is incorrectly commented with:
@@ -1139,6 +1149,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	  qnt_pwr=(int)floor(bit_per_dgt*(dgt_nbr-nsd_lmt)); /* DGG19 p. 4101 (7) */
 	  qnt_fct=ldexp(1.0,qnt_pwr); /* DGG19 p. 4101 (5) */
 	  qnt_val=SIGN(val_dbl)*(floor(fabs(val_dbl)/qnt_fct)+0.5)*qnt_fct; /* DGG19 p. 4101 (1) */
+	  if(!isfinite(qnt_val)) qnt_val=val_dbl; /* Overflow, or qnt_fct underflow for subnormals: keep exact value */
 	  op1.dp[idx]=qnt_val;
 	  if(nco_dbg_lvl_get() >= nco_dbg_var){
 	    /* Verify NSD precision guarantee NB: this check increases time ~30% */
@@ -1155,7 +1166,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
       for(idx=0L;idx<sz;idx++){
 	// 20250214: Eliminate floating point exceptions (FPEs) cased by negative zero and NaNf
 	//	if((val=op1.dp[idx]) != mss_val_cmp_dbl && u64_ptr[idx] != 0ULL){
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)){
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)){
 	  mnt=frexp(val_dbl,&xpn_bs2); /* DGG19 p. 4102 (8) */
 	  mnt_fabs=fabs(mnt);
 	  mnt_log10_fabs=log10(mnt_fabs);
@@ -1172,8 +1183,11 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	  /* Bit Set   mask for OR:  Put ones into bits to be set, zeros in untouched bits */
 	  msk_f64_u64_one=~msk_f64_u64_zro;
 	  msk_f64_u64_hshv=msk_f64_u64_one & (msk_f64_u64_zro >> 1); /* Set one bit: the MSB of LSBs */
-	  u64_ptr[idx]+=msk_f64_u64_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
-	  u64_ptr[idx]&=msk_f64_u64_zro; /* Shave it */
+	  /* Skip rounding that would carry into Inf; test bits since op1 aliases u64_ptr */
+	  if(((u64_ptr[idx]+msk_f64_u64_hshv) & 0x7FF0000000000000ULL) != 0x7FF0000000000000ULL){
+	    u64_ptr[idx]+=msk_f64_u64_hshv; /* Add 1 to the MSB of LSBs, carry 1 to mantissa or even exponent */
+	    u64_ptr[idx]&=msk_f64_u64_zro; /* Shave it */
+	  } /* !Inf */
 	  qnt_val=op1.dp[idx];
 	  if(nco_dbg_lvl_get() >= nco_dbg_var){
 	    /* Verify NSD precision guarantee NB: this assert() increases time ~30% */
@@ -1193,10 +1207,13 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 Round mantissa using software emulation of IEEE arithmetic, shave LSB using bit-mask
 	 See figures at https://github.com/nco/nco/pull/199 */
       for(idx=0L;idx<sz;idx++){
-	/* 20250215 Do not quantize _FillValue, +/- zero, or NaN */
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)){
-	  u64_ptr[idx]+=msk_f64_u64_hshv; /* Add 1 at MSB of LSBs */
-	  u64_ptr[idx]&=msk_f64_u64_zro; /* Shave it */
+	/* 20250215 Do not quantize _FillValue, +/- zero, NaN, or +/- Inf */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)){
+	  /* Skip rounding that would carry into Inf; test bits since op1 aliases u64_ptr */
+	  if(((u64_ptr[idx]+msk_f64_u64_hshv) & 0x7FF0000000000000ULL) != 0x7FF0000000000000ULL){
+	    u64_ptr[idx]+=msk_f64_u64_hshv; /* Add 1 at MSB of LSBs */
+	    u64_ptr[idx]&=msk_f64_u64_zro; /* Shave it */
+	  } /* !Inf */
 	} /* !mss_val_cmp_dbl */
       } /* !idx */
       break;
@@ -1207,7 +1224,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 Shave LSBs and set MSB of them
 	 See figures at https://github.com/nco/nco/pull/200 */
       for(idx=0L;idx<sz;idx++){
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && !isnan(val_dbl)){
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)){
 	  u64_ptr[idx]&=msk_f64_u64_zro; /* Shave as normal */
 	  u64_ptr[idx]|=msk_f64_u64_hshv; /* Set MSB of LSBs */
 	} /* !mss_val_cmp_dbl */
@@ -1217,7 +1234,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
     case nco_baa_brt: /* JPT 20210102: baa_brt Brute force masking of each individual data point */ 
       msk_rst64=msk_f64_u64_zro;
       for(idx=0L;idx<sz;idx+=2L){ // shave loop
-	if(op1.dp[idx] != 0.0 && op1.dp[idx] != 1.0 && op1.dp[idx] != mss_val_cmp_dbl){
+	if(op1.dp[idx] != 0.0 && op1.dp[idx] != 1.0 && op1.dp[idx] != mss_val_cmp_dbl && isfinite(op1.dp[idx])){ /* Inf and NaN never meet the stopping test */
 	  raw64 = op1.dp[idx];
 	  msk_f64_u64_zro=msk_rst64;
 	  u64_ptr[idx]&=msk_f64_u64_zro;
@@ -1245,7 +1262,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	raw64 = op1.dp[idx];
 	msk_f64_u64_zro=msk_rst64;
 	msk_f64_u64_one=~msk_f64_u64_zro;
-	if(op1.dp[idx] != 0ULL && op1.dp[idx] != mss_val_cmp_dbl){ /* Never quantize upwards floating point values of zero */
+	if(op1.dp[idx] != 0ULL && op1.dp[idx] != mss_val_cmp_dbl && isfinite(op1.dp[idx])){ /* Never quantize upwards floating point values of zero, Inf, or NaN */
 	  u64_ptr[idx]|=msk_f64_u64_one;
 	  xpn64=log10(fabs(raw64));
 	  flr_xpn64=floor(xpn64);
@@ -1264,6 +1281,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	    fflush(stdout);
 	  } // close while
 	  if(x) op1.dp[idx]=temp64;
+	  if(!isfinite(op1.dp[idx])) op1.dp[idx]=raw64; /* Setting bits of values near DBL_MAX can end in NaN: keep exact value */
 	} // close if 0
       } // close set loop
       break; // closes baa_brt
