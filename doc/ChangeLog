@@ -1,8 +1,14 @@
-2026-12-04  Charlie Zender  <zender@uci.edu>
+2026-12-21  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.3-alpha03 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
-	git tag -a 5.4.3-alpha03 -m '';git push --tags
+	git tag -a 5.4.3-alpha03 -m 'ncremap: MOAB works for all netCDF	SCRIP grids';git push --tags
+
+	* ncremap: Eliminate mbt_grd_nc4 option since MOAB 5.7.0 reads netCDF4 in parallel
+
+2026-12-04  Charlie Zender  <zender@uci.edu>
+
+	* nco_e3sm: Update files used. All tests successful (except .g->.g)!
 
 	* NCO 5.4.3-alpha02 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha02: SST 73 in November!';git push
