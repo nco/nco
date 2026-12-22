@@ -4,6 +4,12 @@
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
 	git tag -a 5.4.3-alpha03 -m 'ncremap: MOAB works for all netCDF	SCRIP grids';git push --tags
 
+	* Renumber new regression tests to be sequential with existing ncks tests
+
+	* all: Merge Ash Pera's most excellent quantization corner-case	fixes in PRs #335 and #336
+	Now BAA algorithms skip quantization +/-Infinity, do not round	up/down to +/-Infinity
+	Includes new regression tests that demonstrates these issues are solved
+
 	* ncremap: Eliminate mbt_grd_nc4 option since MOAB 5.7.0 reads netCDF4 in parallel
 
 2026-12-04  Charlie Zender  <zender@uci.edu>
