@@ -192,6 +192,7 @@ fl_fmt='' # [enm] Output file format
 hyd_flg='No' # [sng] Hide CSZ executables
 npo_flg='Yes' # [sng] Set --npo (NCO-Path-Override) option
 npo_opt='' # [sng] Set --npo (NCO-Path-Override) option
+tst_flg='No' # [sng] Perform special tasks (not regression testing)
 wgt_exe_nco='ncks' # [sng] NCO executable (both mesh- and weight-generation)
 spt_ncremap='ncremap' # [sng] NCO ncremap script
 spt_ncclimo='ncclimo' # [sng] NCO ncclimo script
@@ -214,6 +215,7 @@ function fnc_usg_prn { # NB: dash supports fnc_nm (){} syntax, not function fnc_
     echo " ${fnt_bld}--no_e3smu${fnt_nrm} Do not load E3SM-Unified [${fnt_tlc}no_e3smu, no_e3smu_flg${fnt_nrm}]"
     echo " ${fnt_bld}--no_hyd${fnt_nrm}   Do not load E3SM-Unified [${fnt_tlc}no_hyd, no_hide, no_hide_csz, no_hide_csz_exe, no_hyd_flg${fnt_nrm}]"
     echo " ${fnt_bld}--no_npo${fnt_nrm}   Do not set --npo (NCO-Path-Override) option [${fnt_tlc}no_npo, no_npo_flg${fnt_nrm}]"
+    echo " ${fnt_bld}--tst${fnt_nrm}      Perform special tasks (not regression testing) [${fnt_tlc}tst, test, tst_flg, test_flag${fnt_nrm}]"
     printf "\n"
     printf "Examples: ${fnt_bld}${spt_nm} --no_e3smu ${fnt_nrm}\n"
     printf "\nComplete documentation at http://nco.sf.net/nco.html#${spt_nm}\n\n"
@@ -232,7 +234,7 @@ fi # !arg_nbr
 # Parse command-line options:
 # http://stackoverflow.com/questions/402377/using-getopts-in-bash-shell-script-to-get-long-and-short-command-line-options
 # http://tuxtweaks.com/2014/05/bash-getopts
-while getopts :34567D:n:-: OPT; do
+while getopts :34567D:ehnt-: OPT; do
     case ${OPT} in
 	3) fl_fmt='3' ;; # File format
 	4) fl_fmt='4' ;; # File format
@@ -243,6 +245,7 @@ while getopts :34567D:n:-: OPT; do
 	e) e3smu_flg='Yes' ;; # [sng] Load E3SM-Unified
 	h) hyd_flg='Yes' ;; # [sng] Hide CSZ executable
 	n) npo_flg='Yes' ;; # [sng] Set --npo (NCO-Path-Override) option
+	t) tst_flg='Yes' ;; # [sng] Perform special tasks (not regression testing)
 	-) LONG_OPTARG="${OPTARG#*=}"
 	   case ${OPTARG} in
 	       # Hereafter ${OPTARG} is long argument key, and ${LONG_OPTARG}, if any, is long argument value
@@ -263,6 +266,8 @@ while getopts :34567D:n:-: OPT; do
 	       no_npo=?* | no_npo_flg=?* ) echo "No argument allowed for --${OPTARG switch}" >&2; exit_gracefully ${EXIT_FAILURE} ;; # -n # Do not set --npo (NCO-Path-Override) option
 	       npo | npo_flg ) npo_flg='Yes' ;; # -n # Set --npo (NCO-Path-Override) option
 	       npo=?* | npo_flg=?* ) echo "No argument allowed for --${OPTARG switch}" >&2; exit_gracefully ${EXIT_FAILURE} ;; # -n # Set --npo (NCO-Path-Override) option
+	       tst | test | tst_flg | test_flag ) tst_flg='Yes' ;; # -n # Perform special tasks (not regression testing)
+	       tst=?* | test=?* | tst_flg=?* | test_flag=?* ) echo "No argument allowed for --${OPTARG switch}" >&2; exit_gracefully ${EXIT_FAILURE} ;; # -n # Perform special tasks (not regression testing)
                '' ) break ;; # "--" terminates argument processing
                * ) printf "\nERROR: Unrecognized option ${fnt_bld}--${OPTARG}${fnt_nrm}\n" >&2; fnc_usg_prn ;;
 	   esac ;; # !OPTARG
@@ -324,6 +329,12 @@ else # !npo_flg
     echo "Config: Not setting NPO option"
 fi # !npo_flg
 
+if [[ ${tst_flg} == 'Yes' ]]; then
+    echo "Config: Perform special tasks, not regression tests"
+else # !tst_flg
+    echo "Config: Perform regression tests, not special tasks"
+fi # !tst_flg
+
 cmd_nco_exe=$(command -v "${wgt_exe_nco}" 2>/dev/null || true)
 cmd_ncremap=$(command -v "${spt_ncremap}" 2>/dev/null || true)
 cmd_ncclimo=$(command -v "${spt_ncclimo}" 2>/dev/null || true)
@@ -358,6 +369,35 @@ cd "${WORKDIR}" || exit 1
 ${NCREMAP} --config
 printf "\nExit code: $?\n"
 
+if [[ ${tst_flg} == 'Yes' ]]; then
+# Perform special tasks
+    printf "\nSpecial Task: Generate HEALPix maps:\n"
+printf "\nTest climos and regridding...\n"
+
+printf "Generate ${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc ...\n"
+${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne4pg2.nc --grd_dst=${DATA}/grids/hpz2_scrip.nc --map=${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc ...\n"
+${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne11pg2.nc --grd_dst=${DATA}/grids/hpz4_scrip.nc --map=${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc ...\n"
+${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne30pg2.nc --grd_dst=${DATA}/grids/hpz5_scrip.nc --map=${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc ...\n"
+${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne120pg2.nc --grd_dst=${DATA}/grids/hpz7_scrip.nc --map=${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc ...\n"
+${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne256pg2.nc --grd_dst=${DATA}/grids/hpz8_scrip.nc --map=${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc ...\n"
+${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne512pg2.nc --grd_dst=${DATA}/grids/hpz9_scrip.nc --map=${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+printf "Generate ${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc ...\n"
+${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne1024pg2.nc --grd_dst=${DATA}/grids/hpz10_scrip.nc --map=${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc
+printf "Exit code: $?\n"
+fi # !tst_flg
+
+# Perform regression tests
 printf "\nTest climos and regridding...\n"
 ${NCCLIMO} -P eam -v FSNT,AODVIS,TREFHT -c v3.LR.piControl -s 460 -e 461 -i ${DATA}/ne30/raw -o ${WORKDIR}/ne30/clm -O ${WORKDIR}/ne30/rgr -r ${DATA}/maps/map_ne30pg2_to_cmip6_180x360_traave.20231201.nc
 printf "\nExit code: $?\n"

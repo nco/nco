@@ -2051,19 +2051,8 @@ if($USER eq 'zender'){
     #######################################
 
     if($RUN_NETCDF4_TESTS == 1){
-#   
-#NCO 4.2.2   
-# 
 
-#ncks #18b
-    $dsc_sng="Preserve a missing value when appending an existing netCDF4 variable";
-    $tst_cmd[0]="ncks -h -O -4 $nco_D_flg -C -v val_one_mss_int $in_pth_arg in.nc %tmp_fl_00%";
-    $tst_cmd[1]="ncks -h -A $nco_D_flg -C -v val_one_mss_int $in_pth_arg in.nc %tmp_fl_00%";
-    $tst_cmd[2]="ncks -C -H --trd -d lat,1 -v val_one_mss_int %tmp_fl_00%";
-    $tst_cmd[3]="lat[1] val_one_mss_int[1]=_";
-    $tst_cmd[4]="SS_OK";
-    NCO_bm::tst_run(\@tst_cmd);
-    $#tst_cmd=0; # Reset array
+# NCO 4.2.2
 
 #ncks #19 groups: add associated variable "lat" of "area" to extraction list
 # ncks -h -O -v area ~/nco/data/in_grp.nc ~/foo.nc
@@ -3388,8 +3377,18 @@ if($RUN_NETCDF4_TESTS_VERSION_GE_431){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array 			
 
+#ncks #135
+    $dsc_sng="Preserve a missing value when appending an existing netCDF4 variable";
+    $tst_cmd[0]="ncks -h -O -4 $nco_D_flg -C -v val_one_mss_int $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -h -A $nco_D_flg -C -v val_one_mss_int $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[2]="ncks -C -H --trd -d lat,1 -v val_one_mss_int %tmp_fl_00%";
+    $tst_cmd[3]="lat[1] val_one_mss_int[1]=_";
+    $tst_cmd[4]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 #####################
-#### ncpdq tests #### -OK !
+#### ncpdq tests ####
 #####################
     $opr_nm='ncpdq';
 ####################

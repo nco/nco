@@ -843,7 +843,8 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
     case nco_baa_shv:
       /* Bit-Shave: always shave LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt)) u32_ptr[idx]&=msk_f32_u32_zro;
+	if((val_flt=op1.fp[idx]) != mss_val_cmp_flt && val_flt != 0.0f && isfinite(val_flt))
+	  u32_ptr[idx]&=msk_f32_u32_zro;
       break;
     case nco_baa_set:
       /* Bit-Set: always set LSBs */
@@ -865,7 +866,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	 Delaunay, X., A. Courtois, and F. Gouillon (2019), 
 	 Evaluation of lossless and lossy algorithms for the compression of scientific datasets in netCDF-4 or HDF5 files, 
 	 Geosci. Model Dev., 12(9), 4099-4113, doi:10.5194/gmd-2018-250.
-	 The original code carries the following copyright notice: */
+	 Original code carries the following copyright notice: */
       /*
        * Copyright (c) 2019, CNES.
        *
@@ -873,7 +874,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
        * COPYING file in the root directory of this source tree).
        */
       /* Equivalent symbols between this code and DCG19:
-	 DCG19 Code
+	 DCG19 NCO Code
 	 e     xpn_bs2
 	 s     val
 	 s~    qnt_val
@@ -1115,18 +1116,19 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
 	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl))
 	  u64_ptr[idx]&=msk_f64_u64_zro;
       for(idx=1L;idx<sz;idx+=2L)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) /* Never quantize upwards floating point values of zero */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl))
 	  u64_ptr[idx]|=msk_f64_u64_one;
       break;
     case nco_baa_shv:
       /* Bit-Shave: always shave LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) u64_ptr[idx]&=msk_f64_u64_zro;
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl))
+	  u64_ptr[idx]&=msk_f64_u64_zro;
       break;
     case nco_baa_set:
       /* Bit-Set: always set LSBs */
       for(idx=0L;idx<sz;idx++)
-	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl)) /* Never quantize upwards floating point values of zero */
+	if((val_dbl=op1.dp[idx]) != mss_val_cmp_dbl && val_dbl != 0.0 && isfinite(val_dbl))
 	  u64_ptr[idx]|=msk_f64_u64_one;
       break;
     case nco_baa_dgr:
@@ -1239,7 +1241,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
       msk_rst64=msk_f64_u64_zro;
       for(idx=0L;idx<sz;idx+=2L){ // shave loop
 	if(op1.dp[idx] != 0.0 && op1.dp[idx] != 1.0 && op1.dp[idx] != mss_val_cmp_dbl && isfinite(op1.dp[idx])){ /* Inf and NaN never meet the stopping test */
-	  raw64 = op1.dp[idx];
+	  raw64=op1.dp[idx];
 	  msk_f64_u64_zro=msk_rst64;
 	  u64_ptr[idx]&=msk_f64_u64_zro;
 	  xpn64=log10(fabs(raw64));
@@ -1263,7 +1265,7 @@ nco_ppc_bitmask /* [fnc] Mask-out insignificant bits of significand */
       } // close shave loop
       
       for(idx=1L;idx<sz;idx+=2L){ // Set loop
-	raw64 = op1.dp[idx];
+	raw64=op1.dp[idx];
 	msk_f64_u64_zro=msk_rst64;
 	msk_f64_u64_one=~msk_f64_u64_zro;
 	if(op1.dp[idx] != 0ULL && op1.dp[idx] != mss_val_cmp_dbl && isfinite(op1.dp[idx])){ /* Never quantize upwards floating point values of zero, Inf, or NaN */

@@ -1,8 +1,13 @@
-2026-12-21  Charlie Zender  <zender@uci.edu>
+2026-12-23  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.3-alpha03 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
-	git tag -a 5.4.3-alpha03 -m 'ncremap: MOAB works for all netCDF	SCRIP grids';git push --tags
+	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids';git push --tags
+
+	* Fix append mode case that left attribute as eulaVlliF_ instead of _FillValue
+	Patch PR #337 by @woahwhattheheck
+
+2026-12-21  Charlie Zender  <zender@uci.edu>
 
 	* Renumber new regression tests to be sequential with existing ncks tests
 

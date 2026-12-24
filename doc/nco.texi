@@ -31861,6 +31861,9 @@ Advice on @acronym{NCO} structural algorithms.
 @cindex Brian Mays
 @item Brian Mays
 Original packaging for Debian @acronym{GNU}/Linux, @command{nroff} man pages.
+@cindex Ash Pera
+@item Ash Pera
+Quantization fixes for +/-Infinity and other corner cases
 @cindex George Shapovalov
 @item George Shapovalov
 Packaging for Gentoo @acronym{GNU}/Linux.
