@@ -2,7 +2,9 @@
 
 	* NCO 5.4.3-alpha03 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
-	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids';git push --tags
+	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids; nco_e3sm: --tst mode for HEALPix maps';git push --tags
+
+	* nco_e3smu: Add --tst mode to run HEALPix maps
 
 	* Fix append mode case that left attribute as eulaVlliF_ instead of _FillValue
 	Patch PR #337 by @woahwhattheheck
