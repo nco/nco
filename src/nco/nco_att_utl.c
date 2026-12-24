@@ -385,6 +385,7 @@ nco_aed_prc /* [fnc] Process single attribute edit for single variable */
      aed.att_nm && /* 20130419: Verify att_nm exists before using it in strcmp() below. att_nm does not exist when user leaves field blank. Fix provided by Etienne Tourigny. */
      !strcmp(aed.att_nm,nco_mss_val_sng_get()) && /* ... attribute is missing value and ... */
      aed.mode != aed_delete &&  /* ... we are not deleting attribute */
+     !(aed.mode == aed_create && rcd_inq_att == NC_NOERR) && /* Create leaves an existing attribute untouched */
      // 20170523: Remove this condition as it did not seem to help anymore
      //     NC_LIB_VERSION <= 440 && /* netCDF library does not contain fix to NCF-187 */
      True){
