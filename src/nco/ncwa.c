@@ -978,6 +978,7 @@ main(int argc,char **argv)
       int grp_id;        /* [ID] Group ID */
       int grp_out_id;    /* [ID] Group ID (output) */
       int var_out_id;    /* [ID] Variable ID (output) */
+      nco_bool flg_txt;  /* [flg] Variable is text */
       trv_sct *var_trv;  /* [sct] Variable GTT object */
       var_sct *wgt=NULL;
       var_sct *wgt_out=NULL;
@@ -1025,12 +1026,16 @@ main(int argc,char **argv)
 	 Following line is necessary only for packed variables subject to minimization or maximization */
       if(var_prc[idx]->typ_dsk != var_prc[idx]->type && var_prc[idx]->typ_upk == var_prc[idx]->type) var_prc_out[idx]=nco_var_cnf_typ(var_prc[idx]->type,var_prc_out[idx]);
 
-      /* Convert char, short, long, int, and float types to doubles before arithmetic */
+      /* Convert short, long, int, and float types to doubles before arithmetic */
       var_prc[idx]=nco_typ_cnv_rth(var_prc[idx],nco_op_typ);
       var_prc_out[idx]=nco_typ_cnv_rth(var_prc_out[idx],nco_op_typ);
 
+      /* Text cannot be masked or weighted, so its first element in each averaging block is output as is */
+      flg_txt=(var_prc[idx]->type == NC_CHAR || var_prc[idx]->type == NC_STRING) ? True : False;
+      if(flg_txt) DO_CONFORM_MSK=DO_CONFORM_WGT=False;
+
       /* Check mask found for this variable, using msk */
-      if(msk && (!var_prc[idx]->is_crd_var || WGT_MSK_CRD_VAR)){
+      if(msk && !flg_txt && (!var_prc[idx]->is_crd_var || WGT_MSK_CRD_VAR)){
         msk_out=nco_var_cnf_dmn(var_prc[idx],msk,msk_out,MUST_CONFORM,&DO_CONFORM_MSK);
         /* Mask variable iff msk and var conform */
         if(DO_CONFORM_MSK){
@@ -1065,7 +1070,7 @@ main(int argc,char **argv)
       } /* var_prc[idx]->is_crd_var */
 
       /* Check weight found for this variable, using wgt */
-      if(wgt && (!var_prc[idx]->is_crd_var || WGT_MSK_CRD_VAR)){
+      if(wgt && !flg_txt && (!var_prc[idx]->is_crd_var || WGT_MSK_CRD_VAR)){
         /* fxm: nco_var_cnf_dmn() has bug where it does not allocate tally array
 	   for weights that do already conform to var_prc. TODO #114. */
         wgt_out=nco_var_cnf_dmn(var_prc[idx],wgt,wgt_out,MUST_CONFORM,&DO_CONFORM_WGT);

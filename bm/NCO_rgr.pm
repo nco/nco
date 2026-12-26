@@ -1426,6 +1426,22 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array	
 
+#nces #28
+# ncks -h -O -C -v string_greek,three_dmn_rec_var ~/nco/data/in_4.nc ~/foo.nc
+# ncecat -h -O --gag -G ens/ ~/foo.nc ~/foo.nc ~/foo1.nc
+# nces -h -O --nsm_grp ~/foo1.nc ~/foo2.nc
+# ncks -C -H --trd -v string_greek ~/foo2.nc
+    $dsc_sng="(Groups) Text variables keep values of first ensemble member";
+    $tst_cmd[0]="ncks -h -O $fl_fmt $nco_D_flg -C -v string_greek,three_dmn_rec_var $in_pth_arg in_4.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -h -O $fl_fmt $nco_D_flg %tmp_fl_00% %tmp_fl_01%";
+    $tst_cmd[2]="ncecat -h -O $nco_D_flg --gag -G ens/ %tmp_fl_00% %tmp_fl_01% %tmp_fl_02%";
+    $tst_cmd[3]="ncra -Y ncge $omp_flg -h -O --nsm_grp $nco_D_flg %tmp_fl_02% %tmp_fl_03%";
+    $tst_cmd[4]="ncks -C -H --trd -v string_greek -d lat,1 -d lon,3 %tmp_fl_03%";
+    $tst_cmd[5]="lat[1] lon[3] string_greek[7]=iota";
+    $tst_cmd[6]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
    } # #### Group Ensemble tests	
     
 #nces #23
@@ -1842,6 +1858,17 @@ if($USER eq 'zender'){
     $tst_cmd[2]="ncks -m --rad %tmp_fl_01% | grep orphan | wc -l";
     $tst_cmd[3]="1";
     $tst_cmd[4]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncflint #11
+# ncflint -O -C -w 0.5,0.5 -v string_rec_arr,one_dmn_rec_var ~/nco/data/in_grp.nc ~/nco/data/in_grp.nc ~/foo.nc
+# ncks -C -H --trd -v string_rec_arr ~/foo.nc
+    $dsc_sng="Copy, do not interpolate, record variables of type NC_STRING";
+    $tst_cmd[0]="ncflint $omp_flg -h -O $nco_D_flg -C -w 0.5,0.5 -v string_rec_arr,one_dmn_rec_var $in_pth_arg in_grp.nc in_grp.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -v string_rec_arr -d time,9 %tmp_fl_00%";
+    $tst_cmd[2]="time[9] string_rec_arr[9]=ten little indian boys.";
+    $tst_cmd[3]="SS_OK";
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
@@ -5937,6 +5964,39 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
     
+#ncwa #76
+# ncwa -O -C -v string_greek -a lon ~/nco/data/in_4.nc ~/foo.nc
+# ncks -C -H --trd -v string_greek ~/foo.nc
+    $dsc_sng="Average over dimension of NC_STRING variable returns first string";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $nco_D_flg -C -v string_greek -a lon $in_pth_arg in_4.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -v string_greek -d lat,1 %tmp_fl_00%";
+    $tst_cmd[2]="lat[1] string_greek[1]=epsilon";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #77
+# ncwa -O -C -v string_arr_var,lon -a lon -w lon ~/nco/data/in_4.nc ~/foo.nc
+# ncks -C -H --trd -v string_arr_var ~/foo.nc
+    $dsc_sng="Weights and masks do not affect NC_STRING variables";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $nco_D_flg -C -v string_arr_var,lon -a lon -w lon -B 'lon > 90' $in_pth_arg in_4.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -v string_arr_var %tmp_fl_00%";
+    $tst_cmd[2]="string_arr_var = 20130723: Arrays of NC_STRING are simply separated by commas.";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #78
+# ncwa -O -C -v date_rec -a time ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -v date_rec ~/foo.nc
+    $dsc_sng="Average over dimension of NC_CHAR variable returns first text, not mean of letters";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -v date_rec -a time $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -v date_rec %tmp_fl_00%";
+    $tst_cmd[2]="char_dmn_lng26[0] date_rec[0--25]='2010-11-01T00:00:00.000000'";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 #ncwa #52
 # ncap2 -O -s 'defdim("orphan",3)' ~/nco/data/in.nc ~/foo.nc
 # ncwa -O -v one ~/foo.nc ~/foo1.nc
