@@ -128,13 +128,14 @@ cast_nctype_void /* [fnc] Cast generic pointer in ptr_unn structure from type ty
 } /* end cast_nctype_void() */
 
 var_sct * /* O [var] Variable after (possible) conversion */
-nco_typ_cnv_rth /* [fnc] Convert char, short, long, int, and float types to doubles before arithmetic */
+nco_typ_cnv_rth /* [fnc] Convert short, long, int, and float types to doubles before arithmetic */
 (var_sct *var, /* I/O [var] Variable to be considered for conversion */
  const int nco_op_typ) /* I [enm] Operation type */
 {
   /* Threads: Routine is thread safe and calls no unsafe routines */
-  /* Purpose: Convert char, short, long, int types to doubles for arithmetic
+  /* Purpose: Convert short, long, int types to doubles for arithmetic
      Conversions are performed unless arithmetic operation type is min or max
+     Text (NC_CHAR, NC_STRING) is never converted because it cannot be averaged
      Floats (and doubles, of course) are not converted for performance reasons
      Remember to convert back after weighting and arithmetic are complete! */
 
@@ -147,6 +148,11 @@ nco_typ_cnv_rth /* [fnc] Convert char, short, long, int, and float types to doub
      That would put them in conflict with corresponding var_out, which is usually
      based on typ_upk
      Check this first, then proceed with normal non-float->double conversion */
+
+  /* Do not promote un-averagable types (NC_CHAR, NC_STRING)
+     Arithmetic routines ignore these types, and reduction routines return first element of each block
+     Promoting NC_STRING would discard the string pointers */
+  if(var->type == NC_CHAR || var->type == NC_STRING) return var;
 
   /* 20130906:
      Users have long been uncomfortable with not implicitly converting floats to doubles

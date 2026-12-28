@@ -940,8 +940,8 @@ nco_var_lst_dvd /* [fnc] Divide input lists into output lists */
       if(var[idx]->is_crd_var) var_op_typ[idx]=fix_typ;
       break;
     case ncflint:
-      /* Allow ncflint to interpolate record coordinates, not fixed coordinates ... */
-      if((var[idx]->is_crd_var || var_typ_fnk) && !var[idx]->is_rec_var) var_op_typ[idx]=fix_typ;
+      /* Allow ncflint to interpolate record coordinates, not fixed coordinates or text ... */
+      if((var[idx]->is_crd_var && !var[idx]->is_rec_var) || var_typ_fnk) var_op_typ[idx]=fix_typ;
       /* ...unless the --fix_rec_crd switch was used to fix record coordinates as well ... */
       if((var[idx]->is_crd_var && var[idx]->is_rec_var && FIX_REC_CRD)) var_op_typ[idx]=fix_typ;
       break;
@@ -1170,8 +1170,8 @@ nco_var_lst_dvd_ncbo                          /* [fnc] Divide input lists into o
     if(var->is_crd_var) var_op_typ=fix_typ;
     break;
   case ncflint:
-    /* Allow ncflint to interpolate record coordinates, not fixed coordinates ... */
-    if((var->is_crd_var || var_typ_fnk) && !var->is_rec_var) var_op_typ=fix_typ;
+    /* Allow ncflint to interpolate record coordinates, not fixed coordinates or text ... */
+    if((var->is_crd_var && !var->is_rec_var) || var_typ_fnk) var_op_typ=fix_typ;
     /* ...unless the --fix_rec_crd switch was used to fix record coordinates as well ... */
     if((var->is_crd_var && var->is_rec_var && FIX_REC_CRD)) var_op_typ=fix_typ;
     break;

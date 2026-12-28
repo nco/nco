@@ -2025,12 +2025,18 @@ main(int argc,char **argv)
             /* Retrieve variable from disk into memory. NB: Using table in file loop */
             (void)nco_msa_var_get_trv(in_id,var_prc[idx_prc],trv_tbl1);
 
-            /* Convert char, short, long, int, and float types to doubles before arithmetic
-	       Output variable type is "sticky" so only convert on first member */
-            if(fl_idx == 0 && idx_mbr == 0) var_prc_out[idx_prc]=nco_typ_cnv_rth(var_prc_out[idx_prc],nco_op_typ);
-            var_prc[idx_prc]=nco_var_cnf_typ(var_prc_out[idx_prc]->type,var_prc[idx_prc]);
-            /* Perform arithmetic operations: avg, min, max, ttl, ... */
-            nco_opr_drv(fl_idx+idx_mbr,nco_op_typ,var_prc[idx_prc],var_prc_out[idx_prc]);
+            if(var_prc[idx_prc]->type == NC_CHAR || var_prc[idx_prc]->type == NC_STRING){
+              /* Do not promote un-averagable types (NC_CHAR, NC_STRING)
+		 Stuff their first member into output buffer regardless of nco_op_typ, and ignore later members */
+              if(fl_idx == 0 && idx_mbr == 0) nco_opr_drv((long)0L,nco_op_min,var_prc[idx_prc],var_prc_out[idx_prc]);
+            }else{
+              /* Convert short, long, int, and float types to doubles before arithmetic
+		 Output variable type is "sticky" so only convert on first member */
+              if(fl_idx == 0 && idx_mbr == 0) var_prc_out[idx_prc]=nco_typ_cnv_rth(var_prc_out[idx_prc],nco_op_typ);
+              var_prc[idx_prc]=nco_var_cnf_typ(var_prc_out[idx_prc]->type,var_prc[idx_prc]);
+              /* Perform arithmetic operations: avg, min, max, ttl, ... */
+              nco_opr_drv(fl_idx+idx_mbr,nco_op_typ,var_prc[idx_prc],var_prc_out[idx_prc]);
+            } /* !NC_CHAR, !NC_STRING */
             FLG_BFR_NRM=True; /* [flg] Current output buffers need normalization */
 
             /* Put old name back */
