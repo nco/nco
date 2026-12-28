@@ -817,13 +817,8 @@ M_PI {return NAMED_CONSTANT;}
   if(nco_dbg_lvl_get() > 2) (void)fprintf(stderr,"%s: Lexer creating LHS cast template: Template var->nm %s, var->nbr_dim %d, var->sz %li\n",nco_prg_nm_get(),prs_arg->var_LHS->nm,prs_arg->var_LHS->nbr_dim,prs_arg->var_LHS->sz);
   
   if(0){ /* Remove some compiler warning messages CEWI */
-    /* Following two statements remove "defined but not used" messages in ncap_lex.c (lex.yy.c) */
-    //(void)yyunput((int)0);
-    /* 20261123 It appears that default compilers on Arch and Mageia Cauldron Linux now abort when yyunput() has two arguments
-       This though the function is never called, so either the prototype changed (doubtful) or compilers more strict (likely)
-       GitHub user @winslop11 says a single argument yyunput() (one-line above works */
-    /* (void)yyunput((int)0,(char *)NULL); */
-    /*    (void)yy_flex_realloc((void *)NULL,(size_t)NULL);*/
+    /* Use the public flex macro to mark the generated pushback function as used across flex versions. */
+    (void)unput(0);
     /* Remove warnings which only occur on SGI IRIX cc */
     yy_full_match=yy_full_match+0;
     yy_full_lp=yy_full_lp+0;
