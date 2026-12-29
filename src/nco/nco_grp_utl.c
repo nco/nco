@@ -1279,10 +1279,10 @@ nco_xtr_ND_lst /* [fnc] Print extraction list of N>=D variables and exit */
 } /* !nco_xtr_ND_lst() */
 
 void
-nco_xtr_hrz_lst /* [fnc] Print extraction list of horizontal (lat, lon, no lev) variables and exit */
+nco_xtr_hrz_lst /* [fnc] List horizontal (lat, lon, ncol, nCells, no lev) variables then exit */
 (trv_tbl_sct * const trv_tbl) /* I [sct] GTT (Group Traversal Table) */
 {
-  /* Purpose: Print extraction list of horizontal (lat, lon, no lev) variables and exit
+  /* Purpose: Print extraction list of horizontal (lat, lon, ncol, nCells, no lev) variables then exit
      ncclimo calls ncks for an extraction list of variables when users do not specify explicit extraction list
      When ncclimo is in timeseries mode and creating regional statistics, variables must be horizontal-only
      Otherwise ncap2 call in ncclimo will fail
