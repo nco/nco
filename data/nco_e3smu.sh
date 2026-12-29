@@ -372,29 +372,29 @@ printf "\nExit code: $?\n"
 if [[ ${tst_flg} == 'Yes' ]]; then
 # Perform special tasks
     printf "\nSpecial Task: Generate HEALPix maps:\n"
-printf "\nTest climos and regridding...\n"
-
-printf "Generate ${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc ...\n"
-${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne4pg2.nc --grd_dst=${DATA}/grids/hpz2_scrip.nc --map=${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc ...\n"
-${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne11pg2.nc --grd_dst=${DATA}/grids/hpz4_scrip.nc --map=${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc ...\n"
-${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne30pg2.nc --grd_dst=${DATA}/grids/hpz5_scrip.nc --map=${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc ...\n"
-${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne120pg2.nc --grd_dst=${DATA}/grids/hpz7_scrip.nc --map=${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc ...\n"
-${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne256pg2.nc --grd_dst=${DATA}/grids/hpz8_scrip.nc --map=${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc ...\n"
-${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne512pg2.nc --grd_dst=${DATA}/grids/hpz9_scrip.nc --map=${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc
-printf "Exit code: $?\n"
-printf "Generate ${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc ...\n"
-${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne1024pg2.nc --grd_dst=${DATA}/grids/hpz10_scrip.nc --map=${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc
-printf "Exit code: $?\n"
+    printf "\nTest climos and regridding...\n"
+    
+    printf "Generate ${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne4pg2.nc --grd_dst=${DATA}/grids/hpz2_scrip.nc --map=${DATA}/maps/map_ne4pg2_to_hpz2_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne11pg2.nc --grd_dst=${DATA}/grids/hpz4_scrip.nc --map=${DATA}/maps/map_ne11pg2_to_hpz4_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --alg_typ=trintbilin --grd_src=${DATA}/grids/ne30pg2.nc --grd_dst=${DATA}/grids/hpz5_scrip.nc --map=${DATA}/maps/map_ne30pg2_to_hpz5_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne120pg2.nc --grd_dst=${DATA}/grids/hpz7_scrip.nc --map=${DATA}/maps/map_ne120pg2_to_hpz7_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne256pg2.nc --grd_dst=${DATA}/grids/hpz8_scrip.nc --map=${DATA}/maps/map_ne256pg2_to_hpz8_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne512pg2.nc --grd_dst=${DATA}/grids/hpz9_scrip.nc --map=${DATA}/maps/map_ne512pg2_to_hpz9_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
+    printf "Generate ${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc ...\n"
+    ${NCREMAP} --mpi_nbr=32 --alg_typ=trintbilin --grd_src=${DATA}/grids/ne1024pg2.nc --grd_dst=${DATA}/grids/hpz10_scrip.nc --map=${DATA}/maps/map_ne1024pg2_to_hpz10_trintbilin_20270101.nc
+    printf "Exit code: $?\n"
 fi # !tst_flg
 
 # Perform regression tests

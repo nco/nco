@@ -132,8 +132,8 @@ Octave TeXInfo manual shows clean TeXInfo structure
 @set doc-edition 5.4.3-alpha03
 @set copyright-years 1995--2026
 @set update-year 2026
-@set update-date 2 November 2026
-@set update-month November 2026
+@set update-date 28 December 2026
+@set update-month December 2026
 
 @settitle @acronym{NCO} @value{nco-edition} User Guide
 

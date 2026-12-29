@@ -1426,7 +1426,7 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array	
 
-#nces #28
+#nces #23
 # ncks -h -O -C -v string_greek,three_dmn_rec_var ~/nco/data/in_4.nc ~/foo.nc
 # ncecat -h -O --gag -G ens/ ~/foo.nc ~/foo.nc ~/foo1.nc
 # nces -h -O --nsm_grp ~/foo1.nc ~/foo2.nc
@@ -1444,7 +1444,7 @@ if($USER eq 'zender'){
 
    } # #### Group Ensemble tests	
     
-#nces #23
+#nces #24
 # nces -O -y mebs -v one -p ~/nco/data in.nc in.nc ~/foo.nc
 # ncks -C -H --trd -v one ~/foo.nc
     $dsc_sng="Test mebs normalization";
@@ -1455,7 +1455,7 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array	
 
-#nces #24
+#nces #25
 # nces -O -y tabs -v one -p ~/nco/data in.nc in.nc ~/foo.nc
 # ncks -C -H --trd -v one ~/foo.nc
     $dsc_sng="Test tabs (total absolute value)";
@@ -1466,7 +1466,7 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array	
 
-#nces #25
+#nces #26
 # nces -O -y tabs -v lond -p ~/nco/data in.nc in.nc ~/foo.nc
 # ncks -C -H --trd -v lon -d lon,3 ~/foo.nc
     $dsc_sng="Test tabs on coordinate";
@@ -1477,7 +1477,7 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array	
 
-#nces #26
+#nces #27
 # ncap2 -O -s 'defdim("orphan",3)' ~/nco/data/in.nc ~/foo.nc
 # ncra -Y ncfe -O -v one ~/foo.nc ~/foo.nc ~/foo1.nc
 # ncks -m --rad ~/foo1.nc | grep orphan | wc -l
@@ -1490,7 +1490,7 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
-#nces #27
+#nces #28
 # ncap2 -O -s 'defdim("orphan",3)' ~/nco/data/in.nc ~/foo.nc
 # ncra -Y ncfe --rad -O -v one ~/foo.nc ~/foo.nc ~/foo1.nc
 # ncks -m --rad ~/foo1.nc | grep orphan | wc -l
@@ -5997,7 +5997,7 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
-#ncwa #52
+#ncwa #79
 # ncap2 -O -s 'defdim("orphan",3)' ~/nco/data/in.nc ~/foo.nc
 # ncwa -O -v one ~/foo.nc ~/foo1.nc
 # ncks -m --rad ~/foo1.nc | grep orphan | wc -l
@@ -6009,7 +6009,7 @@ if(0){
     $tst_cmd[4]="SS_OK";
     $#tst_cmd=0; # Reset array
 
-#ncwa #53
+#ncwa #80
 # ncap2 -O -s 'defdim("orphan",3)' ~/nco/data/in.nc ~/foo.nc
 # ncwa -O --rad -v one ~/foo.nc ~/foo1.nc
 # ncks -m --rad ~/foo1.nc | grep orphan | wc -l

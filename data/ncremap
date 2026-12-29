@@ -3143,7 +3143,7 @@ if [[ ${grd_src_usr_flg:-} == 'Yes' ]] || [[ ${prc_typ:-} == 'rrg' ]]; then
 		[[ ${grd_src:-} == *".nc"* ]] && grd_src_h5m_tmp="${grd_src/.nc/.h5m}"
 		# 20260220: Vijay says on Slack DM that TR Exodus *.g files require (serial) TR Exodus reader accessed via -B
 		# mbconvert can only parallelize conversion of true, official Exodus (*.exo) and SCRIP files
-		[[ ${grd_src:-} == *.g ]] == 'Yes' ]] && mbt_grd_rd_srl='Yes' || mbt_grd_rd_srl='No'
+		[[ ${grd_src:-} == *.g ]] && mbt_grd_rd_srl='Yes' || mbt_grd_rd_srl='No'
 		[[ ${mbt_grd_rd_srl:-} == 'Yes' ]] && cnv_opt_g2m=${cnv_opt_srl_e2m} || [[ ${grd_dst:-} == *.exo ]] && cnv_opt_g2m=${cnv_opt_prl_e2m} || cnv_opt_g2m=${cnv_opt_prl_n2m}
 		cmd_g2m[${fl_idx}]="${cmd_cnv_mbt} ${cnv_opt_src} ${cnv_opt_g2m} \"${grd_src}\" \"${grd_src_h5m_tmp}\"${devnull}"
 		[[ ${mbt_grd_rd_srl:-} == 'No' ]] && cmd_g2m[${fl_idx}]="${mpi_pfx} ${cmd_g2m[${fl_idx}]}"

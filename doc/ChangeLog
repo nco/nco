@@ -4,6 +4,9 @@
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
 	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids; nco_e3sm: --tst mode for HEALPix maps';git push --tags
 
+	* Eliminate remaining arithmetic actions on text/string variables in ncwa, ncecat, and ncflint.
+	PR #339 by Claniel. Ensures compatibility with IPCC AR6 atlas datasets with member_id[member] string arrays.
+
 	* Merge flex unput() to improve recent yyunput() fix, remove cruft. Thanks to Orion Poplawski.
 
 2026-12-23  Charlie Zender  <zender@uci.edu>
