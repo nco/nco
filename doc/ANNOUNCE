@@ -1,55 +1,58 @@
 $Header$ -*-text-*-
 
-netCDF Operators NCO version 5.4.3 afflict the comfortable
+netCDF Operators NCO version 5.4.3 opens the floodgates
 
 http://nco.sf.net (Homepage, Mailing lists, Help)
 http://github.com/nco/nco (Source Code, Issues, Releases)
 
 What's new?
-This release improves support for vertically interpolating atmospheric
-hybrid sigma-pressure vertical coordinate data, refactors parts of
-ncremap, and improves CF attributes.
+This release improves support for MPI-enabled regridding weight
+generators (ESMF_RegridWeightGen and mbtempest), fixes quantization
+corner cases involving +/-Inf, and ensures that arithmetic operations
+on char/string variables produce sensible results.
 
-Users interested in these features should upgrade to 5.4.3. 
+Many NCO fixes are now contributed by good samaritans who used AI
+to generate the patches. We encourage this trend to continue!
 
-Enjoy,
+Enjoy and Happy New Years to you and yours,
 Charlie
 
 NEW FEATURES (full details always in ChangeLog):
 
-A. The atmospheric hybrid sigma-pressure vertical coordinate, as
-defined by CF, is heavily used by CAM, E3SM, and ECMWF. Previously NCO
-required datasets to contain the full hybrid grid specification before  
-(i.e., both the the midpoint and the interface components) it would
-interpolate such data. This breaks when input datasets only contain
-the specification for one of the componenents, which is perfectly
-legal in CF. The new version supports input files and destination
-grids that contain only the midpoint or the vertical component.
-The missing component is not necessary, and is not output when this
-occurs. 
+A. ncremap support for the MOAB mbtempest weight generator has been
+   refactored to exploit the recently released MOAB v. 5.7.0. This
+   means that mapping between SCRIP grids stored in netCDF3 or netCDF4
+   files always works in parallel. Previously NCO and MOAB issues
+   prevented this. Moreover, ncremap does not die when encountering
+   new metadata fields introduced in MOAB 5.7.0.
 
-ncremap --ps_nm=ps --vrt_grd=vrt_grd.nc in.nc out.nc
-http://nco.sf.net/nco.html#vrt
+   ncremap --mpi_nbr=4 --alg_typ=traave -s src.nc -g dst.nc -m map.nc
+   http://nco.sf.net/nco.html#moab
+   http://nco.sf.net/nco.html#ncremap
 
-B. ncremap has significantly improved the CF attributes output by
-the regridder, especially for hybrid sigma-pressure coordinates.
-Users may notice that formula_terms, standard_name,
-computed_standard_name, positive, and axis attributes are now attached
-to lev/ilev.
+B. ncwa, ncecat, and ncflint better support arithmetic operations
+   on NC_CHAR and NC_STRING array variables. These operators now adopt
+   the ncra/ncrcat method of ignoring the math and simply copying the
+   first element of the array when dimension reduction operations are
+   performed. Thanks to @Claniel for providing this patch.
 
-C. ncremap's printed output is now more concise and legible.
-
-D. The new regression script data/nco_e3smu.sh is more robust.
-
-E. CI changes include fewer Appveyor builds, and removing name/host
-data from Debian builds to make them reproducible.
+C. ncremap now prefers the "/proc" method, rather than the more
+   fragile "ps" method, to obtain the parent process ID (PPID) on
+   Linux systems. Thanks to Xylar Asay-Davis (ANL) for this patch.
 
 BUG FIXES:
 
-A. The hybrid coordinate parameters hyai, hyam, hybi, and hybm 
-formerly were written with standard_name attributes. These were
-incorrect. They have been converted and clarified as long_name
-attributes. 
+A. In certain corner cases, attributes appended to netCDF4 files could
+   have their fill values written as "eulaVlliF_" instead of
+   "_FillValue". Thanks to @woahwhattheheck for preventing this quite
+   unnerving result from ever occuring again.
+
+B. ncks now prints exact calendar dates for single precision time
+   coordinates, thanks to @Claniel. Previously single precision time
+   values were not promoted to double precision before computations.
+   The recommended storage type for all coordinate values is double,
+   so this problem mainly afflicts datasets designed long ago, such as
+   CRU and Hadley SST datasets.
 
 Full release statement at http://nco.sf.net/ANNOUNCE
     
@@ -58,7 +61,7 @@ KNOWN PROBLEMS DUE TO NCO:
 This section of ANNOUNCE reports and reminds users of the
 existence and severity of known, not yet fixed, problems. 
 These problems occur with NCO 5.4.3 built/tested under
-MacOS 27.1.1 with netCDF 4.10.2-development on HDF5 2.2.0.
+MacOS 27.2.1 with netCDF 4.10.2-development on HDF5 2.2.0.
 and with Linux FC42 with netCDF 4.9.2 on HDF5 1.14.4.
 
 A. NOT YET FIXED (NCO problem)

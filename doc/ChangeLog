@@ -1,18 +1,22 @@
-2026-12-28  Charlie Zender  <zender@uci.edu>
+2026-12-29  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.4-alpha01 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.4-alpha01: SLO NYE';git push
 	git tag -a 5.4.4-alpha01 -m '';git push --tags
 
-	* NCO 5.4.3-beta01 release procedure:
-	cd ~/nco;git commit -a -m 'Version 5.4.3-beta01: Lysanne-a-thon';git push
-	git tag -a 5.4.3-beta01 -m 'all: qnt (+/-Inf ...), eulaVlliF_ att, f16/bf16 typ; ncremap: MOAB nc<->nc, mbt ovarea, /proc not ps; nco_e3sm: --tst HEALPix; ncap2: flex';git push --tags
+	* NCO 5.4.3 release procedure:
+	cd ~/nco;git commit -a -m 'Version 5.4.3: Lysanne-a-thon';git push
+	git tag -a 5.4.3 -m 'all: avg char/string fixes, qnt (+/-Inf ...), eulaVlliF_ att, f16/bf16 typ; ncremap: MOAB nc<->nc, mbt ovarea, /proc not ps; nco_e3sm: --tst HEALPix; ncap2: flex; ncks: sp --cal';git push --tags
+
+	* Print exact calendar dates for single precision time coordinates #340 by Claniel 
+
+2026-12-28  Charlie Zender  <zender@uci.edu>
 
 	* NCO 5.4.3-alpha03 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
-	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids; nco_e3sm: --tst mode for HEALPix maps';git push --tags
+	git tag -a 5.4.3-alpha03 -m 'all: text/string array support in arithmetic operators, fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids; nco_e3sm: --tst mode for HEALPix maps';git push --tags
 
-	* Eliminate remaining arithmetic actions on text/string variables in ncwa, ncecat, and ncflint.
+	* Eliminate remaining arithmetic actions on char/string variables in ncwa, ncecat, and ncflint.
 	PR #339 by Claniel. Ensures compatibility with IPCC AR6 atlas datasets with member_id[member] string arrays.
 
 	* Merge flex unput() to improve recent yyunput() fix, remove cruft. Thanks to Orion Poplawski.
