@@ -3414,6 +3414,15 @@ if($RUN_NETCDF4_TESTS_VERSION_GE_431){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#ncks #136
+# ncks -H -C --cal -d time,0 -v time_flt ~/nco/data/in.nc
+    $dsc_sng="Print calendar dates of a single precision time coordinate with --cal";
+    $tst_cmd[0]="ncks -H -C $nco_D_flg --cal -d time,0 -v time_flt $in_pth_arg in.nc|grep 'time_flt = '";
+    $tst_cmd[1]="    time_flt = \"1964-03-13 21:09:00\" ;";
+    $tst_cmd[2]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 #####################
 #### ncpdq tests ####
 #####################
