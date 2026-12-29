@@ -684,10 +684,11 @@ netCDF4 user-defined types support;
 <tt>ncremap</tt> Gracefully autoconvert N-D NC_STRING->(N+1)-D NC_CHAR variables;
 <tt>ncremap</tt> small-circle weights;
 <li><b>NCO 5.4.4</b>: (<i>In Progress, features in-progress or complete include</i>)
+<tt>all</tt> NetCDF Expansion Pack (NEP) support;
 <tt>ncremap --vrt</tt> works with 3D pressure fields (e.g., MERRA2)</li>
 <li><b>NCO 5.4.3</b>: (<i>Current Stable Release</i>)
-<tt>ncwa, ncecat, ncflint NC_CHAR/NC_STRING</tt> array averaging copies first value;
 <tt>all</tt> Quantization preserves +/-Inf;
+<tt>ncwa, ncecat, ncflint NC_CHAR/NC_STRING</tt> array averaging copies first value;
 <tt>ncks --cal</tt> Single precision time support;
 <tt>ncremap</tt> Support MOAB 5.7.0 metadata;
 <tt>ncremap</tt> MOAB nc3/4->nc3/4 all platforms;</li>
