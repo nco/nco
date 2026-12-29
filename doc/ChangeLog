@@ -1,5 +1,13 @@
 2026-12-28  Charlie Zender  <zender@uci.edu>
 
+	* NCO 5.4.4-alpha01 release procedure:
+	cd ~/nco;git commit -a -m 'Version 5.4.4-alpha01: SLO NYE';git push
+	git tag -a 5.4.4-alpha01 -m '';git push --tags
+
+	* NCO 5.4.3-beta01 release procedure:
+	cd ~/nco;git commit -a -m 'Version 5.4.3-beta01: Lysanne-a-thon';git push
+	git tag -a 5.4.3-beta01 -m 'all: qnt (+/-Inf ...), eulaVlliF_ att, f16/bf16 typ; ncremap: MOAB nc<->nc, mbt ovarea, /proc not ps; nco_e3sm: --tst HEALPix; ncap2: flex';git push --tags
+
 	* NCO 5.4.3-alpha03 release procedure:
 	cd ~/nco;git commit -a -m 'Version 5.4.3-alpha03: Brothers Fountain';git push
 	git tag -a 5.4.3-alpha03 -m 'all: fix numerous quantization corner cases (+/-Inf ...), fix append-mode from leaving eulaVlliF_ attribute; ncremap: MOAB works for all netCDF SCRIP grids; nco_e3sm: --tst mode for HEALPix maps';git push --tags
