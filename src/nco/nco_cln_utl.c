@@ -1315,7 +1315,8 @@ nco_cln_var_prs
   empty_sng[0]='\0';
 
   // if(cln_typ != cln_std) return NCO_ERR;
-  if(var->type !=NC_DOUBLE && var->type != NC_FLOAT) nco_var_cnf_typ(NC_DOUBLE,var);
+  /* Promote NC_FLOAT too: seconds since 2001 need more digits than single precision holds */
+  if(var->type != NC_DOUBLE) nco_var_cnf_typ(NC_DOUBLE,var);
 
   if(nco_dbg_lvl_get() >= nco_dbg_crr) (void)fprintf(stderr,"%s: DEBUG %s reports unt_sng=%s, bs_sng=%s, calendar=%d\n",nco_prg_nm_get(),fnc_nm,fl_unt_sng,bs_sng,cln_typ);
 
@@ -1353,25 +1354,6 @@ nco_cln_var_prs
       } /* !has_mss_val */
 
       tm.value=var->val.dp[idx];
-      if(cln_typ == cln_360 || cln_typ == cln_365 || cln_typ == cln_366)
-        nco_cln_pop_tm(&tm);
-      else
-        (void)ut_decode_time(tm.value,&tm.year,&tm.month,&tm.day,&tm.hour,&tm.min,&tm.sec,&resolution);
-
-      var_ret->val.sngp[idx]=nco_cln_fmt_dt(&tm,dt_fmt_enm);
-    } /* !idx */
-  }else if(var->type == NC_FLOAT){
-
-    float mss_val_flt;
-    if(var->has_mss_val) mss_val_flt=var->mss_val.fp[0];
-
-    for (idx=0;idx < sz;idx++) {
-      if(var->has_mss_val && var->val.fp[idx] == mss_val_flt){
-        var_ret->val.sngp[idx]=strdup(empty_sng);
-        continue;
-      } /* !has_mss_val */
-
-      tm.value=(double)(var->val.fp[idx]);
       if(cln_typ == cln_360 || cln_typ == cln_365 || cln_typ == cln_366)
         nco_cln_pop_tm(&tm);
       else
