@@ -5153,6 +5153,17 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#ncra #45
+# ncra -O -C -y mebs -v one_dmn_rec_var ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Test mebs (mean absolute value) of integers is rounded like avg";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -y mebs -v one_dmn_rec_var $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="6";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 ####################
 #### ncwa tests #### OK!
 ####################
@@ -6096,6 +6107,17 @@ if(0){
     $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -y tabs -v lat_cpy -a lat $in_pth_arg in.nc %tmp_fl_00%";
     $tst_cmd[1]="ncks -C -H --trd -s '%g' -v lat_cpy %tmp_fl_00%";
     $tst_cmd[2]="180";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #84
+# ncwa -O -C -y mebs -v val_max_max_sht -a lat ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v val_max_max_sht ~/foo.nc
+    $dsc_sng="Test mebs (mean absolute value) of shorts does not overflow";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -y mebs -v val_max_max_sht -a lat $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v val_max_max_sht %tmp_fl_00%";
+    $tst_cmd[2]="17000";
     $tst_cmd[3]="SS_OK";
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
