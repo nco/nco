@@ -1503,6 +1503,21 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#nces #29
+# ncks -O -C -d time,0 -v one_dmn_rec_var,one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo1.nc
+# ncks -O -C -d time,2 -v one_dmn_rec_var,one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo2.nc
+# ncra -Y ncfe -O -w one_dmn_rec_var -v one_dmn_rec_var_dbl ~/foo1.nc ~/foo2.nc ~/foo3.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo3.nc
+    $dsc_sng="Test per-file weighting with integer weight --wgt=one_dmn_rec_var";
+    $tst_cmd[0]="ncks -h -O $fl_fmt $nco_D_flg -C -d time,0 -v one_dmn_rec_var,one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -h -O $fl_fmt $nco_D_flg -C -d time,2 -v one_dmn_rec_var,one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_01%";
+    $tst_cmd[2]="ncra -Y ncfe $omp_flg -h -O $fl_fmt $nco_D_flg -w one_dmn_rec_var -v one_dmn_rec_var_dbl %tmp_fl_00% %tmp_fl_01% %tmp_fl_02%";
+    $tst_cmd[3]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_02%";
+    $tst_cmd[4]="2.5";
+    $tst_cmd[5]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 # print "paused - hit return to continue"; my $wait=<STDIN>;
     
 ####################
@@ -5113,6 +5128,28 @@ if(0){
     $tst_cmd[2]="ncks -m --rad %tmp_fl_01% | grep orphan | wc -l";
     $tst_cmd[3]="1";
     $tst_cmd[4]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncra #43
+# ncra -O -C -w one_dmn_rec_var_flt -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test per-record weighting with single-precision weight --wgt=one_dmn_rec_var_flt";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var_flt -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="7";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncra #44
+# ncra -O -C -w one_dmn_rec_var -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test per-record weighting with integer weight --wgt=one_dmn_rec_var";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="7";
+    $tst_cmd[3]="SS_OK";
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 

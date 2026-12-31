@@ -1363,6 +1363,9 @@ main(int argc,char **argv)
   if(wgt_nm && (nco_op_typ == nco_op_avg || nco_op_typ == nco_op_mebs)){
     /* Find weight variable that matches current variable */
     wgt=nco_var_get_wgt_trv(in_id,lmt_nbr,lmt_arg,MSA_USR_RDR,FORTRAN_IDX_CNV,wgt_nm,var_prc[0],trv_tbl);
+    /* 20261231: Weight may be stored as any numeric type, and all weight arithmetic below reads it as double
+       Promote weight to double so that wgt_out and its running sum wgt_avg are doubles too */
+    wgt=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt);
     /* ncra can handle scalar, 1-D, and degenerate 1-D weights, nces requires scalar weights */
     if(nco_prg_id == ncra) assert(wgt->nbr_dim < 2);
     if(nco_prg_id == ncfe || nco_prg_id == ncge){
@@ -1426,6 +1429,14 @@ main(int argc,char **argv)
       trv_sct *trv=trv_tbl_var_nm_fll(wgt_out->nm_fll,trv_tbl);
       (void)nco_inq_grp_full_ncid(in_id,trv->grp_nm_fll,&grp_id);
       (void)nco_var_mtd_refresh(grp_id,wgt_out);
+      /* 20261231: nco_var_mtd_refresh() set type of weight, and of its missing value, to type on disk in this file
+	 Read weight as that type, and hold its missing value as double, the type to which weight is promoted */
+      wgt_out->typ_dsk=wgt_out->type;
+      /* Weight may be packed in some files and not in others, and nco_msa_var_get_trv() acts on packing flags before it refreshes them */
+      wgt_out->has_scl_fct=wgt_out->has_add_fst=wgt_out->pck_dsk=wgt_out->pck_ram=False;
+      (void)nco_pck_dsk_inq(grp_id,wgt_out);
+      wgt_out=nco_cnv_mss_val_typ(wgt_out,(nc_type)NC_DOUBLE);
+      wgt_out->type=(nc_type)NC_DOUBLE;
     } /* !wgt_nm */
 
     if(FLG_ILV && (nco_prg_id == ncfe || nco_prg_id == ncge)){
@@ -1584,8 +1595,20 @@ main(int argc,char **argv)
           if(FLG_ILV && nco_dbg_lvl >= nco_dbg_fl) (void)fprintf(fp_stdout,"%s: DEBUG rec_idx=%ld, rec_rmn_prv_ssc=%ld, rec_rmn_prv_ilv=%ld, REC_FRS_GRP=%s, REC_LST_GRP=%s, REC_SRD_LST=%s, REC_LST_DSR=%s, idx_rec_out=%ld\n",nco_prg_nm_get(),idx_rec_crr_in,rec_rmn_prv_ssc,rec_rmn_prv_ilv,REC_FRS_GRP ? "YES" : "NO",REC_LST_GRP ? "YES" : "NO",REC_SRD_LST ? "YES" : "NO",REC_LST_DSR[idx_rec] ? "YES" : "NO",idx_rec_out[idx_rec]);
 
 	  /* Retrieve this record of weight variable, if any */
-	  if(wgt_nm && (nco_op_typ == nco_op_avg || nco_op_typ == nco_op_mebs))
+	  if(wgt_nm && (nco_op_typ == nco_op_avg || nco_op_typ == nco_op_mebs)){
 	    (void)nco_msa_var_get_rec_trv(in_id,wgt_out,lmt_rec[idx_rec]->nm_fll,idx_rec_crr_in,trv_tbl);
+	    /* 20261231: Promote weight of any numeric type to double, as all weight arithmetic reads it as double
+	       Missing value of weight that is not packed is already double (see nco_var_mtd_refresh() above),
+	       and read does not change it, so promote values only
+	       Read re-synchronizes missing value of packed weight with its values, so promote both */
+	    if(wgt_out->has_mss_val && !wgt_out->pck_dsk){
+	      wgt_out->has_mss_val=False;
+	      wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
+	      wgt_out->has_mss_val=True;
+	    }else{
+	      wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
+	    } /* !has_mss_val */
+	  } /* !wgt_nm */
 
           /* Process all variables in current record */
           if(nco_dbg_lvl >= nco_dbg_scl) (void)fprintf(fp_stdout,"%s: INFO Record %ld of %s contributes to output record %ld\n",nco_prg_nm_get(),idx_rec_crr_in,fl_in,idx_rec_out[idx_rec]);
@@ -1906,8 +1929,20 @@ main(int argc,char **argv)
       /* End ncra, ncrcat section */
     }else if(nco_prg_id == ncfe){ /* ncfe */
 
-      if(wgt_nm && (nco_op_typ == nco_op_avg || nco_op_typ == nco_op_mebs))
+      if(wgt_nm && (nco_op_typ == nco_op_avg || nco_op_typ == nco_op_mebs)){
 	(void)nco_msa_var_get_trv(in_id,wgt_out,trv_tbl);
+	/* 20261231: Promote weight of any numeric type to double, as all weight arithmetic reads it as double
+	   Missing value of weight that is not packed is already double (see nco_var_mtd_refresh() above),
+	   and read does not change it, so promote values only
+	   Read re-synchronizes missing value of packed weight with its values, so promote both */
+	if(wgt_out->has_mss_val && !wgt_out->pck_dsk){
+	  wgt_out->has_mss_val=False;
+	  wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
+	  wgt_out->has_mss_val=True;
+	}else{
+	  wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
+	} /* !has_mss_val */
+      } /* !wgt_nm */
 
 #ifdef _OPENMP
 #pragma omp parallel for private(idx,in_id) shared(FLG_BFR_NRM,fl_idx,gpe,grp_id,grp_out_fll,grp_out_id,in_id_arr,nbr_dmn_fl,nbr_var_prc,nco_dbg_lvl,nco_op_typ,out_id,rcd,thr_nbr,trv_tbl,var_out_id,var_prc,var_prc_out,var_trv,wgt_arr,wgt_avg,wgt_nbr,wgt_nm,wgt_out,wgt_scv)
