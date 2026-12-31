@@ -6089,6 +6089,17 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#ncwa #83
+# ncwa -O -C -y tabs -v lat_cpy -a lat ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v lat_cpy ~/foo.nc
+    $dsc_sng="Test tabs (total absolute value) of negative values";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -y tabs -v lat_cpy -a lat $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v lat_cpy %tmp_fl_00%";
+    $tst_cmd[2]="180";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 ####################
 #### ncrename tests #### OK!
 ####################

@@ -1061,6 +1061,7 @@ main(int argc,char **argv)
         case nco_op_mabs: /* Absolute value variable before weighting */
         case nco_op_mebs: /* Absolute value variable before weighting */
         case nco_op_mibs: /* Absolute value variable before weighting */
+        case nco_op_tabs: /* Absolute value variable before weighting */
 	  (void)nco_var_abs(var_prc[idx]->type,var_prc[idx]->sz,var_prc[idx]->has_mss_val,var_prc[idx]->mss_val,var_prc[idx]->val);
           break;
         case nco_op_avgsqr: /* Square variable before weighting */
