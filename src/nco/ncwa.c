@@ -1045,6 +1045,10 @@ main(int argc,char **argv)
           if(!var_prc[idx]->has_mss_val){
             var_prc[idx]->has_mss_val=True;
             var_prc[idx]->mss_val=nco_mss_val_mk(var_prc[idx]->type);
+	    /* 20261231: Missing value of var_prc_out was made in define mode from type on disk
+	       Variables promoted for arithmetic must use that value, not default missing value of promoted type
+	       Otherwise nco_var_avg() does not recognize masked values as missing, e.g., in integer variables */
+	    if(var_prc_out[idx]->has_mss_val) (void)nco_mss_val_cp(var_prc_out[idx],var_prc[idx]);
           } /* end if */
 
           /* Mask by changing variable to missing value where condition is false */

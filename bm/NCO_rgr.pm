@@ -6067,6 +6067,17 @@ if(0){
     $tst_cmd[4]="SS_OK";
     $#tst_cmd=0; # Reset array
 
+#ncwa #81
+# ncwa -O -C -v one_dmn_rec_var -a time -m one_dmn_rec_var_flt -M 5.0 -T le ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Mask integer variable that has no _FillValue";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -v one_dmn_rec_var -a time -m one_dmn_rec_var_flt -M 5.0 -T le $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="3";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 ####################
 #### ncrename tests #### OK!
 ####################
