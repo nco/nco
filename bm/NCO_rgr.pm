@@ -5175,6 +5175,17 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#ncra #46
+# ncra -O -C -w one_dmn_rec_var_flt_mss -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test records whose weight is missing are not counted --wgt=one_dmn_rec_var_flt_mss";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var_flt_mss -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="6.45455";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 ####################
 #### ncwa tests #### OK!
 ####################

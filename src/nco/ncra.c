@@ -1613,6 +1613,9 @@ main(int argc,char **argv)
 	    }else{
 	      wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
 	    } /* !has_mss_val */
+	    /* Record whose weight is missing does not count, i.e., its weight is zero
+	       Otherwise missing value of weight would itself be used as weight */
+	    if(wgt_out->has_mss_val && wgt_out->val.dp[0] == wgt_out->mss_val.dp[0]) wgt_out->val.dp[0]=0.0;
 	  } /* !wgt_nm */
 
           /* Process all variables in current record */
@@ -1717,7 +1720,14 @@ main(int argc,char **argv)
 		  } /* !wgt_nm */
 		  /* Increment running total of wgt_out after its application to last processed variable for this record */
 		  if(wgt_nm && (idx == nbr_var_prc-1)){
-		    if(flg_rth_ntl) nco_opr_drv((long)0L,nco_op_typ,wgt_out,wgt_avg); else nco_opr_drv((long)1L,nco_op_typ,wgt_out,wgt_avg);
+		    {
+		      /* 20261231: Missing weights were set to zero (above), and zero weights count in sum of weights
+		         So do not let sum skip weight that equals missing value, e.g., when that value is zero */
+		      const nco_bool wgt_has_mss_val=wgt_out->has_mss_val;
+		      wgt_out->has_mss_val=False;
+		      if(flg_rth_ntl) nco_opr_drv((long)0L,nco_op_typ,wgt_out,wgt_avg); else nco_opr_drv((long)1L,nco_op_typ,wgt_out,wgt_avg);
+		      wgt_out->has_mss_val=wgt_has_mss_val;
+		    }
 		  } /* !wgt_nm */
 		} /* !wgt */
 		/* Perform arithmetic operations: avg, min, max, ttl, ... */
@@ -1947,6 +1957,9 @@ main(int argc,char **argv)
 	}else{
 	  wgt_out=nco_var_cnf_typ((nc_type)NC_DOUBLE,wgt_out);
 	} /* !has_mss_val */
+	/* File whose weight is missing does not count, i.e., its weight is zero
+	   Otherwise missing value of weight would itself be used as weight */
+	if(wgt_out->has_mss_val && wgt_out->val.dp[0] == wgt_out->mss_val.dp[0]) wgt_out->val.dp[0]=0.0;
       } /* !wgt_nm */
 
 #ifdef _OPENMP
@@ -2004,7 +2017,14 @@ main(int argc,char **argv)
 	  } /* !wgt_nm */
 	  /* Increment running total of wgt_out after its application to last processed variable for this record */
 	  if(wgt_nm && (idx == nbr_var_prc-1)){
-	    if(flg_rth_ntl) nco_opr_drv((long)0L,nco_op_typ,wgt_out,wgt_avg); else nco_opr_drv((long)1L,nco_op_typ,wgt_out,wgt_avg);
+	    {
+	      /* 20261231: Missing weights were set to zero (above), and zero weights count in sum of weights
+	         So do not let sum skip weight that equals missing value, e.g., when that value is zero */
+	      const nco_bool wgt_has_mss_val=wgt_out->has_mss_val;
+	      wgt_out->has_mss_val=False;
+	      if(flg_rth_ntl) nco_opr_drv((long)0L,nco_op_typ,wgt_out,wgt_avg); else nco_opr_drv((long)1L,nco_op_typ,wgt_out,wgt_avg);
+	      wgt_out->has_mss_val=wgt_has_mss_val;
+	    }
 	  } /* !wgt_nm */
 	} /* !wgt */
 	/* Perform arithmetic operations: avg, min, max, ttl, ... */ /* Note: fl_idx not rec_usd_cml! */
