@@ -1377,10 +1377,15 @@ main(int argc,char **argv)
        20150708: Unsure why nco_var_dpl() calls below generate valgrind invalid read errors */
     /* 20200701: Verified that sz_rec == 1 when wgt is scalar */
     //    if(nco_dbg_lvl >= nco_dbg_std) (void)fprintf(stderr,"%s: DEBUG wgt_nm=%s, wgt->sz_rec=%li\n",nco_prg_nm_get(),wgt_nm,wgt->sz_rec);
-    wgt->val.vp=(void *)nco_realloc(wgt->val.vp,wgt->sz_rec*nco_typ_lng(wgt->type));
-    wgt->tally=(long *)nco_realloc(wgt->tally,wgt->sz_rec*sizeof(long));
-    (void)nco_var_zero(wgt->type,wgt->sz_rec,wgt->val);
-    (void)nco_zero_long(wgt->sz_rec,wgt->tally);
+    /* 20261231: ncra reads weight one record at a time, so its buffers hold one record and its size must say so
+       nces and ncge read whole weight from each file, so their buffers keep full size
+       Before, buffers held one record while size counted all records of 1-D weight,
+       so nco_var_dpl() read past end of buffers (valgrind invalid reads noted above) */
+    if(nco_prg_id == ncra) wgt->sz=wgt->sz_rec;
+    wgt->val.vp=(void *)nco_realloc(wgt->val.vp,wgt->sz*nco_typ_lng(wgt->type));
+    wgt->tally=(long *)nco_realloc(wgt->tally,wgt->sz*sizeof(long));
+    (void)nco_var_zero(wgt->type,wgt->sz,wgt->val);
+    (void)nco_zero_long(wgt->sz,wgt->tally);
     wgt_out=nco_var_dpl(wgt);
     wgt_avg=nco_var_dpl(wgt_out);
   } /* !wgt_nm */

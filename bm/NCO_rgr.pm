@@ -1518,6 +1518,17 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#nces #30
+# nces -O -C -w time -v one_dmn_rec_var ~/nco/data/in.nc ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -d time,9 -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Test per-file weighting with weight that has many records --wgt=time";
+    $tst_cmd[0]="nces $omp_flg -h -O $fl_fmt $nco_D_flg -C -w time -v one_dmn_rec_var $in_pth_arg in.nc in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -d time,9 -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="10";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 # print "paused - hit return to continue"; my $wait=<STDIN>;
     
 ####################
