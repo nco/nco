@@ -1045,6 +1045,10 @@ main(int argc,char **argv)
           if(!var_prc[idx]->has_mss_val){
             var_prc[idx]->has_mss_val=True;
             var_prc[idx]->mss_val=nco_mss_val_mk(var_prc[idx]->type);
+	    /* 20261231: Missing value of var_prc_out was made in define mode from type on disk
+	       Variables promoted for arithmetic must use that value, not default missing value of promoted type
+	       Otherwise nco_var_avg() does not recognize masked values as missing, e.g., in integer variables */
+	    if(var_prc_out[idx]->has_mss_val) (void)nco_mss_val_cp(var_prc_out[idx],var_prc[idx]);
           } /* end if */
 
           /* Mask by changing variable to missing value where condition is false */
@@ -1057,6 +1061,7 @@ main(int argc,char **argv)
         case nco_op_mabs: /* Absolute value variable before weighting */
         case nco_op_mebs: /* Absolute value variable before weighting */
         case nco_op_mibs: /* Absolute value variable before weighting */
+        case nco_op_tabs: /* Absolute value variable before weighting */
 	  (void)nco_var_abs(var_prc[idx]->type,var_prc[idx]->sz,var_prc[idx]->has_mss_val,var_prc[idx]->mss_val,var_prc[idx]->val);
           break;
         case nco_op_avgsqr: /* Square variable before weighting */
@@ -1075,7 +1080,35 @@ main(int argc,char **argv)
 	   for weights that do already conform to var_prc. TODO #114. */
         wgt_out=nco_var_cnf_dmn(var_prc[idx],wgt,wgt_out,MUST_CONFORM,&DO_CONFORM_WGT);
         if(DO_CONFORM_WGT){
+	  char *wgt_mss_flg=NULL; /* [flg] Weight of element is missing */
+	  if(wgt->has_mss_val && wgt_out->type == wgt->type){
+	    /* 20261231: Weight has missing value of its own, and averagers do not count missing data
+	       Otherwise missing value of weight is used as weight unless it equals missing value of variable
+	       Find missing weights now, in type of weight, before weights are converted to type of variable
+	       NB: wgt_out is a copy of var_prc and holds its missing value, so take missing value of weight from wgt */
+	    const size_t wgt_typ_sz=nco_typ_lng(wgt_out->type); /* [B] Size of one weight */
+	    long idx_wgt; /* [idx] Counting index for weights */
+	    for(idx_wgt=0L;idx_wgt<wgt_out->sz;idx_wgt++){
+	      if(!memcmp((char *)wgt_out->val.vp+idx_wgt*wgt_typ_sz,wgt->mss_val.vp,wgt_typ_sz)){
+		if(!wgt_mss_flg) wgt_mss_flg=(char *)nco_calloc((size_t)wgt_out->sz,sizeof(char));
+		wgt_mss_flg[idx_wgt]=1;
+	      } /* !memcmp */
+	    } /* !idx_wgt */
+	  } /* !has_mss_val */
           wgt_out=nco_var_cnf_typ(var_prc[idx]->type,wgt_out);
+	  if(wgt_mss_flg){
+	    /* Missing weight is zero weight: Element adds to neither sum of weighted values nor sum of weights
+	       Variable that has missing value is also set to missing there, so that result with no valid weights is missing */
+	    const size_t var_typ_sz=nco_typ_lng(var_prc[idx]->type); /* [B] Size of one value */
+	    long idx_wgt; /* [idx] Counting index for weights */
+	    for(idx_wgt=0L;idx_wgt<wgt_out->sz;idx_wgt++){
+	      if(wgt_mss_flg[idx_wgt]){
+		(void)memset((char *)wgt_out->val.vp+idx_wgt*var_typ_sz,0,var_typ_sz);
+		if(var_prc[idx]->has_mss_val) (void)memcpy((char *)var_prc[idx]->val.vp+idx_wgt*var_typ_sz,var_prc[idx]->mss_val.vp,var_typ_sz);
+	      } /* !wgt_mss_flg */
+	    } /* !idx_wgt */
+	    wgt_mss_flg=(char *)nco_free(wgt_mss_flg);
+	  } /* !wgt_mss_flg */
           /* Weight variable after any initial non-linear operation so, e.g., variable (not weights) is squared */
           (void)nco_var_mlt(var_prc[idx]->type,var_prc[idx]->sz,var_prc[idx]->has_mss_val,var_prc[idx]->mss_val,wgt_out->val,var_prc[idx]->val);
         } /* end if weights conformed */

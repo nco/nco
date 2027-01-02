@@ -1503,6 +1503,32 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#nces #29
+# ncks -O -C -d time,0 -v one_dmn_rec_var,one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo1.nc
+# ncks -O -C -d time,2 -v one_dmn_rec_var,one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo2.nc
+# ncra -Y ncfe -O -w one_dmn_rec_var -v one_dmn_rec_var_dbl ~/foo1.nc ~/foo2.nc ~/foo3.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo3.nc
+    $dsc_sng="Test per-file weighting with integer weight --wgt=one_dmn_rec_var";
+    $tst_cmd[0]="ncks -h -O $fl_fmt $nco_D_flg -C -d time,0 -v one_dmn_rec_var,one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -h -O $fl_fmt $nco_D_flg -C -d time,2 -v one_dmn_rec_var,one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_01%";
+    $tst_cmd[2]="ncra -Y ncfe $omp_flg -h -O $fl_fmt $nco_D_flg -w one_dmn_rec_var -v one_dmn_rec_var_dbl %tmp_fl_00% %tmp_fl_01% %tmp_fl_02%";
+    $tst_cmd[3]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_02%";
+    $tst_cmd[4]="2.5";
+    $tst_cmd[5]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#nces #30
+# nces -O -C -w time -v one_dmn_rec_var ~/nco/data/in.nc ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -d time,9 -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Test per-file weighting with weight that has many records --wgt=time";
+    $tst_cmd[0]="nces $omp_flg -h -O $fl_fmt $nco_D_flg -C -w time -v one_dmn_rec_var $in_pth_arg in.nc in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -d time,9 -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="10";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 # print "paused - hit return to continue"; my $wait=<STDIN>;
     
 ####################
@@ -5116,6 +5142,50 @@ if(0){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
+#ncra #43
+# ncra -O -C -w one_dmn_rec_var_flt -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test per-record weighting with single-precision weight --wgt=one_dmn_rec_var_flt";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var_flt -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="7";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncra #44
+# ncra -O -C -w one_dmn_rec_var -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test per-record weighting with integer weight --wgt=one_dmn_rec_var";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="7";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncra #45
+# ncra -O -C -y mebs -v one_dmn_rec_var ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Test mebs (mean absolute value) of integers is rounded like avg";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -y mebs -v one_dmn_rec_var $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="6";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncra #46
+# ncra -O -C -w one_dmn_rec_var_flt_mss -v one_dmn_rec_var_dbl ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Test records whose weight is missing are not counted --wgt=one_dmn_rec_var_flt_mss";
+    $tst_cmd[0]="ncra $omp_flg -h -O $fl_fmt $nco_D_flg -C -w one_dmn_rec_var_flt_mss -v one_dmn_rec_var_dbl $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="6.45455";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 ####################
 #### ncwa tests #### OK!
 ####################
@@ -6028,6 +6098,50 @@ if(0){
     $tst_cmd[2]="ncks -m --rad %tmp_fl_01% | grep orphan | wc -l";
     $tst_cmd[3]="1";
     $tst_cmd[4]="SS_OK";
+    $#tst_cmd=0; # Reset array
+
+#ncwa #81
+# ncwa -O -C -v one_dmn_rec_var -a time -m one_dmn_rec_var_flt -M 5.0 -T le ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v one_dmn_rec_var ~/foo.nc
+    $dsc_sng="Mask integer variable that has no _FillValue";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -v one_dmn_rec_var -a time -m one_dmn_rec_var_flt -M 5.0 -T le $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v one_dmn_rec_var %tmp_fl_00%";
+    $tst_cmd[2]="3";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #82
+# ncwa -O -C -v one_dmn_rec_var_dbl -a time -w one_dmn_rec_var_flt_mss ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl ~/foo.nc
+    $dsc_sng="Weight with missing values applied to variable that has no _FillValue";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -v one_dmn_rec_var_dbl -a time -w one_dmn_rec_var_flt_mss $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one_dmn_rec_var_dbl %tmp_fl_00%";
+    $tst_cmd[2]="6.45455";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #83
+# ncwa -O -C -y tabs -v lat_cpy -a lat ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%g' -v lat_cpy ~/foo.nc
+    $dsc_sng="Test tabs (total absolute value) of negative values";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -y tabs -v lat_cpy -a lat $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v lat_cpy %tmp_fl_00%";
+    $tst_cmd[2]="180";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
+#ncwa #84
+# ncwa -O -C -y mebs -v val_max_max_sht -a lat ~/nco/data/in.nc ~/foo.nc
+# ncks -C -H --trd -s '%d' -v val_max_max_sht ~/foo.nc
+    $dsc_sng="Test mebs (mean absolute value) of shorts does not overflow";
+    $tst_cmd[0]="ncwa $omp_flg -h -O $fl_fmt $nco_D_flg -C -y mebs -v val_max_max_sht -a lat $in_pth_arg in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%d' -v val_max_max_sht %tmp_fl_00%";
+    $tst_cmd[2]="17000";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
 
 ####################

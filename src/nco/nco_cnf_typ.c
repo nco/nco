@@ -166,7 +166,9 @@ nco_typ_cnv_rth /* [fnc] Convert short, long, int, and float types to doubles be
     if(var->typ_upk == NC_FLOAT){
       var=nco_var_cnf_typ((nc_type)NC_FLOAT,var);
     }else{ /* Conversion only for appropriate operation types */ 
-      if(var->type != NC_FLOAT && var->type != NC_DOUBLE && nco_op_typ != nco_op_min && nco_op_typ != nco_op_max && nco_op_typ != nco_op_mabs && nco_op_typ != nco_op_mebs && nco_op_typ != nco_op_mibs) var=nco_var_cnf_typ((nc_type)NC_DOUBLE,var);
+      /* 20261231: Mean absolute value (mebs) is a mean and is promoted like avg
+	 Unpromoted integers overflowed in the sum and were divided as integers */
+      if(var->type != NC_FLOAT && var->type != NC_DOUBLE && nco_op_typ != nco_op_min && nco_op_typ != nco_op_max && nco_op_typ != nco_op_mabs && nco_op_typ != nco_op_mibs) var=nco_var_cnf_typ((nc_type)NC_DOUBLE,var);
     } /* end if */
 
   }else{ /* !nco_rth_flt_flt */
@@ -174,7 +176,7 @@ nco_typ_cnv_rth /* [fnc] Convert short, long, int, and float types to doubles be
     /* NCO default after 201309: promote, where necessary, anything but doubles
        Now default and activated redundantly --dbl switch */
     /* Conversion only for appropriate operation types */ 
-    if(var->type != NC_DOUBLE && nco_op_typ != nco_op_min && nco_op_typ != nco_op_max && nco_op_typ != nco_op_mabs && nco_op_typ != nco_op_mebs && nco_op_typ != nco_op_mibs) var=nco_var_cnf_typ((nc_type)NC_DOUBLE,var);
+    if(var->type != NC_DOUBLE && nco_op_typ != nco_op_min && nco_op_typ != nco_op_max && nco_op_typ != nco_op_mabs && nco_op_typ != nco_op_mibs) var=nco_var_cnf_typ((nc_type)NC_DOUBLE,var);
     
   } /* !nco_rth_flt_flt */
   
