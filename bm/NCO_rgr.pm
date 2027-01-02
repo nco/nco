@@ -1733,6 +1733,15 @@ if($USER eq 'zender'){
     NCO_bm::tst_run(\@tst_cmd);
     $#tst_cmd=0; # Reset array
     
+#ncflint #1b
+    $dsc_sng="Normalize weights with -N";
+    $tst_cmd[0]="ncflint $omp_flg -h -O $fl_fmt $nco_D_flg -N -w 1,3 -v one $in_pth_arg in.nc in.nc %tmp_fl_00%";
+    $tst_cmd[1]="ncks -C -H --trd -s '%g' -v one %tmp_fl_00%";
+    $tst_cmd[2]="1";
+    $tst_cmd[3]="SS_OK";
+    NCO_bm::tst_run(\@tst_cmd);
+    $#tst_cmd=0; # Reset array
+
 #ncflint #2    
     if($dodap eq "FALSE"){
 	$dsc_sng="identity interpolation";

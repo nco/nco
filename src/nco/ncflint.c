@@ -877,8 +877,9 @@ main(int argc,char **argv)
   if(CMD_LN_NTP_WGT){
     if(NRM_WGT){
       /* Normalize input weights so w1:=w1/(w1+w2), w2:=w2/(w1+w2) */
-      wgt_val_1=wgt_val_1/(wgt_val_1+wgt_val_2);
-      wgt_val_2=wgt_val_2/(wgt_val_1+wgt_val_2);
+      const double wgt_ttl=wgt_val_1+wgt_val_2; /* [frc] Sum of input weights */
+      wgt_val_1/=wgt_ttl;
+      wgt_val_2/=wgt_ttl;
     } /* !NRM_WGT */
     val_gnr_unn.d=wgt_val_1; /* Generic container for arrival point or weight */
     wgt_1=scl_mk_var(val_gnr_unn,NC_DOUBLE);
